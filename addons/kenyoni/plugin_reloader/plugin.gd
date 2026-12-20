@@ -7,7 +7,7 @@ const Reloader := preload("res://addons/kenyoni/plugin_reloader/internal/reloade
 var _reloader: Reloader
 
 func _get_plugin_name() -> String:
-    return "Plugin Reloader"
+    return "Addon Reloader"
 
 func _enter_tree() -> void:
     self._reloader = ReloaderScene.instantiate()

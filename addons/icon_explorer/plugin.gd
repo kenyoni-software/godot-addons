@@ -5,8 +5,12 @@ const MainEditorDock := preload("res://addons/icon_explorer/internal/ui/editor_d
 const MainEditorDockScene := preload("res://addons/icon_explorer/internal/ui/editor_dock.tscn")
 const IconDatabase := preload("res://addons/icon_explorer/internal/scripts/database.gd")
 
-const CFG_KEY_LOAD_ON_STARTUP: String = "plugins/icon_explorer/load_on_startup"
-const CFG_KEY_PREVIEW_SIZE_EXP: String = "plugins/icon_explorer/preview_size_exp"
+const CFG_KEY_LOAD_ON_STARTUP: String = "addons/icon_explorer/load_on_startup"
+const CFG_KEY_PREVIEW_SIZE_EXP: String = "addons/icon_explorer/preview_size_exp"
+## @deprecated: Use `CFG_KEY_LOAD_ON_STARTUP` instead.
+const LEGACY_CFG_KEY_LOAD_ON_STARTUP: String = "plugins/icon_explorer/load_on_startup"
+## @deprecated: Use `CFG_KEY_PREVIEW_SIZE_EXP` instead.
+const LEGACY_CFG_KEY_PREVIEW_SIZE_EXP: String = "plugins/icon_explorer/preview_size_exp"
 
 var _editor_dock: MainEditorDock = null
 
@@ -28,13 +32,20 @@ func _enter_tree() -> void:
     # Godot 4.8 moved to EditorDocks which can be floated.
     if settings.has_setting("plugins/icon_explorer/show_main_screen"):
         settings.set_setting("plugins/icon_explorer/show_main_screen", null)
+    # Rename plugin settings to addon settings.
+    if settings.has_setting(LEGACY_CFG_KEY_PREVIEW_SIZE_EXP):
+        settings.set_setting(CFG_KEY_PREVIEW_SIZE_EXP, settings.get_setting(LEGACY_CFG_KEY_PREVIEW_SIZE_EXP))
+        settings.set_setting(LEGACY_CFG_KEY_PREVIEW_SIZE_EXP, null)
+    if settings.has_setting(LEGACY_CFG_KEY_LOAD_ON_STARTUP):
+        settings.set_setting(CFG_KEY_LOAD_ON_STARTUP, settings.get_setting(LEGACY_CFG_KEY_LOAD_ON_STARTUP))
+        settings.set_setting(LEGACY_CFG_KEY_LOAD_ON_STARTUP, null)
     # move settings to EditorSettings
-    if ProjectSettings.has_setting("plugins/icon_explorer/preview_size_exp"):
-        settings.set_setting(CFG_KEY_PREVIEW_SIZE_EXP, ProjectSettings.get_setting("plugins/icon_explorer/preview_size_exp", 6))
-        ProjectSettings.set_setting("plugins/icon_explorer/preview_size_exp", null)
-    if ProjectSettings.has_setting("plugins/icon_explorer/load_on_startup"):
-        settings.set_setting(CFG_KEY_LOAD_ON_STARTUP, ProjectSettings.get_setting("plugins/icon_explorer/load_on_startup", false))
-        ProjectSettings.set_setting("plugins/icon_explorer/load_on_startup", null)
+    if ProjectSettings.has_setting(LEGACY_CFG_KEY_PREVIEW_SIZE_EXP):
+        settings.set_setting(CFG_KEY_PREVIEW_SIZE_EXP, ProjectSettings.get_setting(LEGACY_CFG_KEY_PREVIEW_SIZE_EXP, 6))
+        ProjectSettings.set_setting(LEGACY_CFG_KEY_PREVIEW_SIZE_EXP, null)
+    if ProjectSettings.has_setting(LEGACY_CFG_KEY_LOAD_ON_STARTUP):
+        settings.set_setting(CFG_KEY_LOAD_ON_STARTUP, ProjectSettings.get_setting(LEGACY_CFG_KEY_LOAD_ON_STARTUP, false))
+        ProjectSettings.set_setting(LEGACY_CFG_KEY_LOAD_ON_STARTUP, null)
     if ProjectSettings.has_setting("plugins/icon_explorer/show_main_screen"):
         ProjectSettings.set_setting("plugins/icon_explorer/show_main_screen", null)
 

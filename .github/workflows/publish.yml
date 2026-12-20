@@ -45,7 +45,7 @@ jobs:
             name: "Icons Patcher"
           - id: "kenyoni/plugin_reloader"
             id-name: "plugin_reloader"
-            name: "Plugin Reloader"
+            name: "Addon Reloader"
           - id: "kenyoni/ean13"
             id-name: "ean13"
             name: "EAN-13 Barcode"

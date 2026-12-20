@@ -8,9 +8,9 @@ func _enable_plugin() -> void:
         EditorInterface.set_plugin_enabled("custom_theme_overrides", true)
         if !EditorInterface.is_plugin_enabled("custom_theme_overrides"):
             EditorInterface.set_plugin_enabled("texture_button_colored", false)
-            push_error("TextureButtonColored requires CustomThemeOverrides plugin! Which is not installed.")
+            push_error("TextureButtonColored requires CustomThemeOverrides addon! Which is not installed.")
         else:
-            print("TextureButtonColored requires CustomThemeOverrides plugin! Enabled dependency.")
+            print("TextureButtonColored requires CustomThemeOverrides addon! Enabled dependency.")
 
 func _enter_tree() -> void:
     self.add_custom_type("TextureButtonColored", "TextureButton", TextureButtonColored, preload("res://addons/texture_button_colored/texture_button_colored.svg"))

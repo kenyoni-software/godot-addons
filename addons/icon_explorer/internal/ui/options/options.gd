@@ -30,7 +30,7 @@ func _ready() -> void:
 
     if Engine.is_editor_hint():
         EditorInterface.get_editor_settings().settings_changed.connect(func() -> void:
-            if EditorInterface.get_editor_settings().check_changed_settings_in_group("plugins/icon_explorer"):
+            if EditorInterface.get_editor_settings().check_changed_settings_in_group("addons/icon_explorer"):
                 self.update()
         )
     self.update()

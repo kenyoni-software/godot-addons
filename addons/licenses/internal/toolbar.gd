@@ -35,7 +35,7 @@ func _ready() -> void:
     self._create_engine_menu_items()
     self._add_menu.add_item("New Component", 0)
     self._add_menu.set_item_icon(0, get_theme_icon(&"New", &"EditorIcons"))
-    self._add_menu.add_submenu_node_item("Generate from Plugin", self._add_plugin_menu, 1)
+    self._add_menu.add_submenu_node_item("Generate from Addon", self._add_plugin_menu, 1)
     self._add_menu.set_item_icon(1, get_theme_icon(&"EditorPlugin", &"EditorIcons"))
     self._add_menu.add_submenu_node_item("Generate from Engine", self._add_engine_menu, 2)
     self._add_menu.set_item_icon(2, get_theme_icon(&"Godot", &"EditorIcons"))
@@ -93,7 +93,7 @@ func _create_plugin_menu_items() -> void:
         var cfg: Dictionary = self._get_plugin_config(path)
         var name: String = cfg.get("plugin", {}).get("name", "")
         if name == "":
-            push_warning("Plugin at " + path + " has no name, skipping...")
+            push_warning("Addon at " + path + " has no name, skipping...")
             continue
         plugins.append(_PluginItem.new(name, path))
 

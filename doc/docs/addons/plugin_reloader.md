@@ -1,12 +1,12 @@
 ---
-description: "Enable or disable plugins from within the editor main screen."
+description: "Enable or disable addons from within the editor main screen."
 ---
 
-# Plugin Reloader
+# Addon Reloader
 
 Download: [**Godot Asset Store**](https://store.godotengine.org/asset/kenyoni/plugin-reloader) | [**GitHub**](https://github.com/kenyoni-software/godot-addons/releases)
 
-Enable or disable plugins from within the editor main screen.
+Enable or disable addons from within the editor main screen.
 
 ## Compatibility
 
@@ -22,9 +22,13 @@ Enable or disable plugins from within the editor main screen.
 
 ## Screenshot
 
-![plugin reloader screenshot](plugin_reloader/plugin_reloader.png "Plugin Reloader")
+![addon reloader screenshot](plugin_reloader/plugin_reloader.png "Addon Reloader")
 
 ## Changelog
+
+### 1.4.0
+
+- Rename user-facing `Plugin` to `Addon`
 
 ### 1.3.0
 

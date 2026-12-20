@@ -16,9 +16,9 @@ yourself. If you provide license files instead of a text, they are also exported
 
 If paths are added to license data, it will be automatically adjusted if you rename a file or folder inside the editor.
 
-You can change the project license file either with a button at the upper right, in the license menu. Or modify this and the indentation of the license file at the project settings under the menu `Plugins` -> `Licenses`.
+You can change the project license file either with a button at the upper right, in the license menu. Or modify this and the indentation of the license file at the project settings under the menu `Addons` -> `Licenses`.
 
-To change the indentation of the license file, you can set it in the project setting under `Plugins -> Licenses -> Indentation`. The default is 4 spaces. You can also set it to None, which will result in no indentation at all.
+To change the indentation of the license file, you can set it in the project setting under `Addons -> Licenses -> Indentation`. The default is 4 spaces. You can also set it to None, which will result in no indentation at all.
 
 ## Compatibility
 
@@ -160,6 +160,11 @@ License class.
 :     Returns a duplicate of itself.
 
 ## Changelog
+
+### 1.13.0
+
+- Rename user-facing `Plugin` to `Addon`
+- Rename project settings from `plugins/licenses/...` to `addons/licenses/...`, existing settings are migrated automatically
 
 ### 1.12.0
 

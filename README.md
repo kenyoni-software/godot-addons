@@ -17,7 +17,7 @@ You can find detailed information and examples in the [documentation](https://ke
 
 > [!NOTE]  
 > **Godot 4.3. or lower**  
-> When you import a plugin or open a Godot project for the first time, you may encounter errors due to plugin behavior. This occurs because most plugins rely on preload functionality, which cannot load assets during the initial import. To resolve this issue and ensure proper functionality, simply reload the project. Once reloaded, the errors will disappear.
+> When you import an addon or open a Godot project for the first time, you may encounter errors due to addon behavior. This occurs because most addons rely on preload functionality, which cannot load assets during the initial import. To resolve this issue and ensure proper functionality, simply reload the project. Once reloaded, the errors will disappear.
 
 ## Addons
 
@@ -39,8 +39,8 @@ You can find detailed information and examples in the [documentation](https://ke
   Manage license and copyright for third party graphics, software or libraries.
 - [Logging](https://kenyoni-software.github.io/godot-addons/addons/glogging)  
   Simple logger.
-- [Plugin Reloader](https://kenyoni-software.github.io/godot-addons/addons/plugin_reloader)  
-  Enable or disable plugins from within the editor main screen.  
+- [Addon Reloader](https://kenyoni-software.github.io/godot-addons/addons/plugin_reloader)  
+  Enable or disable addons from within the editor main screen.  
 - [POT Generation](https://kenyoni-software.github.io/godot-addons/addons/pot_generation)  
   POT generation with files, directories and filters.
 - [QR Code](https://kenyoni-software.github.io/godot-addons/addons/qr_code)  

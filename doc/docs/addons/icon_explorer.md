@@ -43,6 +43,11 @@ The tool supports filtering by collection and searching icons by name. You can s
 
 ## Changelog
 
+### 1.8.0
+
+- Rename user-facing `Plugin` to `Addon`
+- Rename editor settings from `plugins/icon_explorer/...` to `addons/icon_explorer/...`, existing settings are migrated automatically
+
 ### 1.7.0
 
 - Require Godot 4.8

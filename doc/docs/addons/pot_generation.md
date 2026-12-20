@@ -33,6 +33,10 @@ You can split multiple patterns with commas, for example: `*.gd,*.tscn`.
 
 ## Changelog
 
+### 1.4.0
+
+- Rename project setting from `plugins/kenyoni/pot_generation/paths` to `addons/kenyoni/pot_generation/paths`, the existing setting is migrated automatically
+
 ### 1.3.0
 
 - Require Godot 4.8

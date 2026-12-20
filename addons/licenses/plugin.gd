@@ -21,6 +21,10 @@ func _get_plugin_icon() -> Texture2D:
     return preload("res://addons/licenses/icon.svg")
 
 func _enter_tree() -> void:
+    # TODO: remove compatibility upgrade path later
+    _migrate_project_setting(Licenses.LEGACY_CFG_KEY_DATA_FILE, Licenses.CFG_KEY_DATA_FILE)
+    _migrate_project_setting(Licenses.LEGACY_CFG_KEY_INDENTATION, Licenses.CFG_KEY_INDENTATION)
+
     set_project_setting(Licenses.CFG_KEY_DATA_FILE, "res://licenses.json", TYPE_STRING, PROPERTY_HINT_FILE)
     ProjectSettings.set_as_basic(Licenses.CFG_KEY_DATA_FILE, true)
     set_project_setting(Licenses.CFG_KEY_INDENTATION, 1, TYPE_INT, PROPERTY_HINT_ENUM, "None,Spaces,Tabs")
@@ -51,6 +55,13 @@ func _exit_tree() -> void:
         self._editor_dock.free()
         self._editor_dock = null
     LicensesInterface.remove_interface()
+
+static func _migrate_project_setting(old_key: String, new_key: String) -> void:
+    if !ProjectSettings.has_setting(old_key):
+        return
+    if !ProjectSettings.has_setting(new_key):
+        ProjectSettings.set_setting(new_key, ProjectSettings.get_setting(old_key))
+    ProjectSettings.set_setting(old_key, null)
 
 static func set_project_setting(key: String, initial_value: Variant, type: Variant.Type, type_hint: PropertyHint, hint_string: String = "") -> void:
     if !ProjectSettings.has_setting(key):
