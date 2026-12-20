@@ -47,6 +47,7 @@ AppSettings.to_config().save("user://settings.cfg")
 
 | Godot | Version |
 | ----- | ------- |
+| 4.8   | all     |
 | 4.7   | all     |
 | 4.6   | all     |
 | 4.5   | all     |
