@@ -16,4 +16,4 @@ func _popup_menu(paths: PackedStringArray) -> void:
                 self.add_context_menu_item("Show license (" + comp.name + ")", self._on_single_ctx_menu_clicked.bind(comp))
 
 func _on_single_ctx_menu_clicked(_paths: PackedStringArray, comp: Component) -> void:
-    self._li.show_popup(comp)
+    self._li.show_dock(comp)

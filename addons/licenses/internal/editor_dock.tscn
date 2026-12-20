@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://cjrktrabkeadi"]
+
+[ext_resource type="Script" uid="uid://ds7und7wqysp1" path="res://addons/licenses/internal/editor_dock.gd" id="1_0s46i"]
+[ext_resource type="PackedScene" uid="uid://dfj2mhwrs1oss" path="res://addons/licenses/internal/licenses.tscn" id="1_f3ql8"]
+
+[node name="editor_dock" type="EditorDock" unique_id=1204700963 node_paths=PackedStringArray("_licenses")]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_0s46i")
+_licenses = NodePath("licenses")
+
+[node name="licenses" parent="." unique_id=610925805 instance=ExtResource("1_f3ql8")]
+layout_mode = 2

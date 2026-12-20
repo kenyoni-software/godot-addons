@@ -2,26 +2,22 @@ extends Node
 
 const Licenses := preload("res://addons/licenses/licenses.gd")
 const Component := preload("res://addons/licenses/component.gd")
-const LicensesDialog := preload("res://addons/licenses/internal/licenses_dialog.gd")
+const EditorDockScript := preload("res://addons/licenses/internal/editor_dock.gd")
 
 signal components_changed()
 signal cfg_path_changed(new_path: String)
 
-var _licenses_dialog: LicensesDialog
+var _editor_dock: EditorDockScript
 
 var _components: Array[Component] = []
 
-func _ready() -> void:
-    self._licenses_dialog = (load("res://addons/licenses/internal/licenses_dialog.tscn") as PackedScene).instantiate()
-    self.add_child(self._licenses_dialog)
+func set_editor_dock(editor_dock: EditorDockScript) -> void:
+    self._editor_dock = editor_dock
 
-func show_popup(show_comp: Component = null) -> void:
+func show_dock(show_comp: Component = null) -> void:
     if show_comp != null:
-        self._licenses_dialog.show_component(show_comp)
-    if self._licenses_dialog.visible:
-        self._licenses_dialog.grab_focus()
-    else:
-        self._licenses_dialog.popup_centered_ratio(0.4)
+        self._editor_dock.show_component(show_comp)
+    self._editor_dock.make_visible()
 
 func load_licenses(license_path: String) -> Licenses.LoadResult:
     var res: Licenses.LoadResult = Licenses.load(license_path)

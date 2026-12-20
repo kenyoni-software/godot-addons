@@ -9,7 +9,7 @@ Download: [**Godot Asset Store**](https://store.godotengine.org/asset/kenyoni/li
 Manage license and copyright for third party graphics, software or libraries.
 Group them into categories, add descriptions or web links.
 
-You will find the License Manager under `Project -> Tools -> Licenses...`.
+You will find the License Manager in the bottom dock in the main screen. If the License Manager was closed open it with `Editor -> Editor Docks -> Licenses` or use the editor command `Open Licenses`.
 
 The data is stored inside a json file. This file is automatically added to the export, you do not need to add it
 yourself. If you provide license files instead of a text, they are also exported.
@@ -24,7 +24,8 @@ To change the indentation of the license file, you can set it in the project set
 
 | Godot | Version        |
 | ----- | -------------- |
-| 4.7   | >= 1.9.0       |
+| 4.8   | >= 1.12.0      |
+| 4.7   | 1.9.0 - 1.11.2 |
 | 4.6   | >= 1.9.0       |
 | 4.5   | >= 1.9.0       |
 | 4.4   | 1.9.0 - 1.10.0 |
@@ -159,6 +160,12 @@ License class.
 :     Returns a duplicate of itself.
 
 ## Changelog
+
+### 1.12.0
+
+- Require Godot 4.8
+- The UI is now an editor dock
+- Remove `Project -> Tools -> Licenses...` menu item (to get it as a popup, make the dock floatable)
 
 ### 1.11.2
 

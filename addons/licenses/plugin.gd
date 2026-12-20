@@ -6,10 +6,13 @@ const ExportPlugin := preload("res://addons/licenses/internal/plugin/export_plug
 const LicensesInterface := preload("res://addons/licenses/internal/plugin/licenses_interface.gd")
 const ContextMenuFilesystem := preload("res://addons/licenses/internal/plugin/context_menu_filesystem.gd")
 const FileSystemWatcher := preload("res://addons/licenses/internal/plugin/file_system_watcher.gd")
+const LicensesDock := preload("res://addons/licenses/internal/editor_dock.gd")
+const LicensesDockScene := preload("res://addons/licenses/internal/editor_dock.tscn")
 
 var _export_plugin: ExportPlugin
 var _context_menu_filesystem: ContextMenuFilesystem
 var _file_watcher: FileSystemWatcher
+var _editor_dock: LicensesDock = null
 
 func _get_plugin_name() -> String:
     return "Licenses"
@@ -28,17 +31,25 @@ func _enter_tree() -> void:
     self._export_plugin = ExportPlugin.new()
     self.add_export_plugin(self._export_plugin)
 
-    self.add_tool_menu_item(self._get_plugin_name() + "...", LicensesInterface.get_interface().show_popup)
+    self._editor_dock = LicensesDockScene.instantiate()
+    self._editor_dock.title = self._get_plugin_name()
+    self._editor_dock.dock_icon = self._get_plugin_icon()
+    LicensesInterface.get_interface().set_editor_dock(self._editor_dock)
+    self.add_dock(self._editor_dock)
+
     self._context_menu_filesystem = ContextMenuFilesystem.new()
     self.add_context_menu_plugin(EditorContextMenuPlugin.CONTEXT_SLOT_FILESYSTEM, self._context_menu_filesystem)
-    EditorInterface.get_command_palette().add_command("Open Licenses", "docks/kenyoni/licenses/open", LicensesInterface.get_interface().show_popup)
+    EditorInterface.get_command_palette().add_command("Open Licenses", "docks/kenyoni/licenses/open", LicensesInterface.get_interface().show_dock)
 
 func _exit_tree() -> void:
     EditorInterface.get_command_palette().remove_command("docks/kenyoni/licenses/open")
     self.remove_context_menu_plugin(self._context_menu_filesystem)
-    self.remove_tool_menu_item(self._get_plugin_name() + "...")
     self.remove_export_plugin(self._export_plugin)
     self._file_watcher = null
+    if self._editor_dock != null:
+        self.remove_dock(self._editor_dock)
+        self._editor_dock.free()
+        self._editor_dock = null
     LicensesInterface.remove_interface()
 
 static func set_project_setting(key: String, initial_value: Variant, type: Variant.Type, type_hint: PropertyHint, hint_string: String = "") -> void:
