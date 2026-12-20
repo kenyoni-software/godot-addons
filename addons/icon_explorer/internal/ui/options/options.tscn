@@ -5,7 +5,7 @@
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_i38b2"]
 
-[node name="control" type="PanelContainer" unique_id=540034474 node_paths=PackedStringArray("_load_on_startup", "_show_main_screen", "_reload_current_project", "_collection_management", "_options_panel", "_options_label", "_collections_panel", "_collections_label")]
+[node name="control" type="PanelContainer" unique_id=540034474 node_paths=PackedStringArray("_load_on_startup", "_reload_current_project", "_collection_management", "_options_panel", "_options_label", "_collections_panel", "_collections_label")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -13,7 +13,6 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_hdn86")
 _load_on_startup = NodePath("options/options/v_box_container/load_on_startup")
-_show_main_screen = NodePath("options/options/v_box_container/show_main_screen")
 _reload_current_project = NodePath("options/options/restart_editor")
 _collection_management = NodePath("options/options/collection_management")
 _options_panel = NodePath("options/options/options_panel")
@@ -45,17 +44,6 @@ layout_mode = 2
 text = "Load on Godot startup"
 
 [node name="load_on_startup" type="CheckBox" parent="options/options/v_box_container" unique_id=329277359]
-layout_mode = 2
-
-[node name="show_main_screen_label" type="Label" parent="options/options/v_box_container" unique_id=1588553305]
-auto_translate_mode = 1
-layout_mode = 2
-tooltip_text = "Requires an editor reload."
-mouse_filter = 1
-text = "Show in Main Screen Bar*"
-
-[node name="show_main_screen" type="CheckBox" parent="options/options/v_box_container" unique_id=1723497627]
-auto_translate_mode = 1
 layout_mode = 2
 
 [node name="restart_editor" type="Label" parent="options/options" unique_id=299754170]

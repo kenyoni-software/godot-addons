@@ -7,7 +7,6 @@ const Collection := preload("res://addons/icon_explorer/internal/scripts/collect
 const CollectionManagement := preload("res://addons/icon_explorer/internal/ui/options/collection_management.gd")
 
 @export var _load_on_startup: CheckBox
-@export var _show_main_screen: CheckBox
 @export var _reload_current_project: Label
 @export var _collection_management: CollectionManagement
 @export var _options_panel: PanelContainer
@@ -28,7 +27,6 @@ func _ready() -> void:
         self._reload_current_project.add_theme_color_override(&"font_color", self.get_theme_color(&"warning_color", &"Editor"))
 
     self._load_on_startup.toggled.connect(self._on_startup_changed)
-    self._show_main_screen.toggled.connect(self._on_show_main_screen_changed)
 
     if Engine.is_editor_hint():
         EditorInterface.get_editor_settings().settings_changed.connect(func() -> void:
@@ -39,11 +37,6 @@ func _ready() -> void:
 
 func update() -> void:
     self._load_on_startup.set_pressed_no_signal(EditorInterface.get_editor_settings().get_setting(Plugin.CFG_KEY_LOAD_ON_STARTUP) as bool)
-    self._show_main_screen.set_pressed_no_signal(EditorInterface.get_editor_settings().get_setting(Plugin.CFG_KEY_SHOW_MAIN_SCREEN) as bool)
 
 func _on_startup_changed(toggled: bool) -> void:
     EditorInterface.get_editor_settings().set_setting(Plugin.CFG_KEY_LOAD_ON_STARTUP, toggled)
-
-func _on_show_main_screen_changed(toggled: bool) -> void:
-    EditorInterface.get_editor_settings().set_setting(Plugin.CFG_KEY_SHOW_MAIN_SCREEN, toggled)
-    self._reload_current_project.visible = true

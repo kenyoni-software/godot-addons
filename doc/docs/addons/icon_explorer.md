@@ -8,7 +8,7 @@ Download: [**Godot Asset Store**](https://store.godotengine.org/asset/kenyoni/ic
 
 Browse and save icons from popular icon collections.
 
-You will find the Icon Explorer under `Project -> Tools -> Icon Explorer...` or directly in the main screen. You can install or update the icon collections via the options menu in the upper right corner. This process may take several minutes. If you prefer a cleaner workspace, you can disable the main screen button in the options. Note that the editor needs to be restarted for this change to take effect.
+You will find the Icon Explorer in the bottom dock in the main screen. If the Icon Explorer was closed open it with `Editor -> Editor Docks -> Icon Explorer`. You can install or update the icon collections via the options menu in the upper right corner. This process may take several minutes. If you prefer a cleaner workspace, you can disable the main screen button in the options. Note that the editor needs to be restarted for this change to take effect.
 
 The tool supports filtering by collection and searching icons by name. You can save icons in white or with their original colors, change the preview color and size and choose whether to browse icons as a popup or from the main screen.
 
@@ -29,7 +29,8 @@ The tool supports filtering by collection and searching icons by name. You can s
 
 | Godot | Version       |
 | ----- | ------------- |
-| 4.7   | >= 1.6.1      |
+| 4.8   | >= 1.7.0      |
+| 4.7   | 1.6.1         |
 | 4.6   | 1.5.0 - 1.6.0 |
 | 4.5   | 1.4.0 - 1.5.0 |
 | 4.4   | 1.4.0 - 1.4.4 |
@@ -38,15 +39,15 @@ The tool supports filtering by collection and searching icons by name. You can s
 
 ## Screenshot
 
-In Main screen:
-
 ![Icon Explorer screenshot](icon_explorer/main_screen.png "In Main Screen")
 
-As popup:
-
-![Icon Explorer screenshot](icon_explorer/popup.png "As Popup")
-
 ## Changelog
+
+### 1.7.0
+
+- Require Godot 4.8
+- the UI is now an editor dock
+- Removal of main screen option (to get it as a popup, make the dock flotable)
 
 ### 1.6.1
 

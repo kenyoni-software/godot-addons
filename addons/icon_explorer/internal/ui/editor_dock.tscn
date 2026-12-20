@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://dyfr78rcugqaa"]
+
+[ext_resource type="Script" uid="uid://b6usvt7wd2csf" path="res://addons/icon_explorer/internal/ui/editor_dock.gd" id="1_yupxp"]
+[ext_resource type="PackedScene" uid="uid://dnxwdqwt2eqfi" path="res://addons/icon_explorer/internal/ui/explorer/explorer.tscn" id="2_3tinl"]
+
+[node name="editor_dock" type="EditorDock" unique_id=1306037621 node_paths=PackedStringArray("_explorer")]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_yupxp")
+_explorer = NodePath("explorer")
+
+[node name="explorer" parent="." unique_id=1139422156 instance=ExtResource("2_3tinl")]
+layout_mode = 2

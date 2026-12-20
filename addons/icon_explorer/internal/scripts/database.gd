@@ -113,6 +113,7 @@ func load() -> void:
 # thread function
 # does not call self.load_started.emit()
 func _load() -> void:
+    print_debug("[Icon Explorer] Loading database...")
     var loaded_icons: Array[Icon] = []
     var buffers: PackedStringArray = PackedStringArray()
     self._load_progress = 0.0
@@ -123,9 +124,11 @@ func _load() -> void:
             loaded_icons.append_array(res[0])
             buffers.append_array(res[1])
             self._loaded_collections.append(coll.id())
+    print_debug("[Icon Explorer] Loading database done. Loading textures...")
     self._load_done.bind(loaded_icons, buffers).call_deferred()
 
 func _load_done(loaded_icons: Array[Icon], buffers: PackedStringArray) -> void:
+    print_debug("[Icon Explorer] Loading textures...")
     for idx: int in range(loaded_icons.size()):
         if idx % 50 == 0:
             self._load_progress = float(idx + 1) / loaded_icons.size() * 100.0
@@ -133,6 +136,7 @@ func _load_done(loaded_icons: Array[Icon], buffers: PackedStringArray) -> void:
                 await self._scene_tree.process_frame
         _load_texture(loaded_icons[idx], buffers[idx])
     self._icons.append_array(loaded_icons)
+    print_debug("[Icon Explorer] Loading textures done.")
     self.load_finished.emit()
 
 static func _load_texture(icon: Icon, buffer: String) -> void:
