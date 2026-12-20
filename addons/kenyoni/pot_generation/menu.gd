@@ -10,6 +10,7 @@ const Utils := preload("res://addons/kenyoni/pot_generation/utils.gd")
 @export var _add_files: Button
 @export var _generate_pot: Button
 @export var _add_built_in_strings: CheckBox
+@export var _add_project_title: CheckBox
 @export var _show_filtered_files: CheckBox
 
 var _dir_dialog: EditorFileDialog = EditorFileDialog.new()
@@ -35,6 +36,7 @@ func _ready() -> void:
     self._add_files.pressed.connect(self._file_dialog.popup_centered_ratio.bind(0.4))
     self._generate_pot.pressed.connect(self._on_generate_pot_pressed)
     self._add_built_in_strings.toggled.connect(Utils.add_built_in_strings_to_pot)
+    self._add_project_title.toggled.connect(Utils.add_add_project_title_to_pot)
     self._show_filtered_files.toggled.connect(self._on_show_filtered_files_toggled)
     self._tree.paths_changed.connect(self._on_paths_changed)
     ProjectSettings.settings_changed.connect(self._on_settings_changed)
@@ -57,7 +59,7 @@ func _gen_filtered_files() -> PackedStringArray:
 
 func _on_generate_pot_pressed() -> void:
     self._gen_filtered_files()
-    Utils.gen_pot_files()
+    Utils.gen_template_files()
 
 func _on_dir_selected(path: String) -> void:
     self._tree.add_gen_item(path + "/", "*")

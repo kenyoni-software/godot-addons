@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://cqp5s3xv71l0c" path="res://addons/kenyoni/pot_generation/tree.gd" id="1_dfhtb"]
 [ext_resource type="Script" uid="uid://dcv04xduvbli" path="res://addons/kenyoni/pot_generation/menu.gd" id="1_t1j0v"]
 
-[node name="menu" type="VBoxContainer" unique_id=737889048 node_paths=PackedStringArray("_tree", "_add_dir", "_add_files", "_generate_pot", "_add_built_in_strings", "_show_filtered_files")]
+[node name="menu" type="VBoxContainer" unique_id=737889048 node_paths=PackedStringArray("_tree", "_add_dir", "_add_files", "_quick_add", "_generate_pot", "_add_built_in_strings", "_add_project_title", "_show_filtered_files")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -15,6 +15,7 @@ _add_dir = NodePath("toolbar/add_dir")
 _add_files = NodePath("toolbar/add_files")
 _generate_pot = NodePath("toolbar/generate")
 _add_built_in_strings = NodePath("h_box_container/add_built_in_strings")
+_add_project_title = NodePath("h_box_container/add_project_title")
 _show_filtered_files = NodePath("h_box_container/show_filtered_files")
 
 [node name="toolbar" type="HBoxContainer" parent="." unique_id=575108588]
@@ -37,7 +38,7 @@ text = "Add Directory..."
 
 [node name="generate" type="Button" parent="toolbar" unique_id=969927464]
 layout_mode = 2
-text = "Generate POT"
+text = "Generate"
 
 [node name="tree" type="Tree" parent="." unique_id=2019947802]
 layout_mode = 2
@@ -52,7 +53,11 @@ layout_mode = 2
 
 [node name="add_built_in_strings" type="CheckBox" parent="h_box_container" unique_id=1546145789]
 layout_mode = 2
-text = "Add Built-in Strings to POT"
+text = "Add Built-in Strings"
+
+[node name="add_project_title" type="CheckBox" parent="h_box_container" unique_id=1506119268]
+layout_mode = 2
+text = "Add Project Title"
 
 [node name="show_filtered_files" type="CheckBox" parent="h_box_container" unique_id=1693410763]
 layout_mode = 2

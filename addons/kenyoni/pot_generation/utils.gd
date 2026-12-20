@@ -1,16 +1,18 @@
-static var _pot_gen_button: Button
+static var _template_gen_button: Button
 static var _add_built_in_strings_checkbox: CheckBox
+static var _add_project_title_checkbox: CheckBox
 
 ## this function has to be called manually
 static func _init() -> void:
     var proj_settings: Node = EditorInterface.get_base_control().find_child("*ProjectSettingsEditor*", true, false)
     var localization: Control = proj_settings.get_child(0).get_child(2)
-    var pot_gen: Control = localization.get_child(0).get_child(2)
-    _pot_gen_button = pot_gen.get_child(0).get_child(3)
-    _add_built_in_strings_checkbox = pot_gen.get_child(2)
+    var tmpl_gen: Control = localization.get_child(0).get_child(2)
+    _template_gen_button = tmpl_gen.get_child(0).get_child(4)
+    _add_built_in_strings_checkbox = tmpl_gen.get_child(2).get_child(0)
+    _add_project_title_checkbox = tmpl_gen.get_child(2).get_child(1)
 
-static func gen_pot_files() -> void:
-    _pot_gen_button.pressed.emit()
+static func gen_template_files() -> void:
+    _template_gen_button.pressed.emit()
 
 static func add_built_in_strings_to_pot(enable: bool) -> void:
     ProjectSettings.set_setting("internationalization/locale/translation_add_builtin_strings_to_pot", enable)
@@ -19,6 +21,14 @@ static func add_built_in_strings_to_pot(enable: bool) -> void:
         push_error("[POT Generation] Failed to save project settings: " + error_string(err))
         return
     _add_built_in_strings_checkbox.set_pressed_no_signal(enable)
+
+static func add_add_project_title_to_pot(enable: bool) -> void:
+    ProjectSettings.set_setting("internationalization/locale/translation_add_project_title_to_translation_template", enable)
+    var err: Error = ProjectSettings.save()
+    if err != Error.OK:
+        push_error("[POT Generation] Failed to save project settings: " + error_string(err))
+        return
+    _add_project_title_checkbox.set_pressed_no_signal(enable)
 
 static func get_filtered_files(base_path: String, filter: PackedStringArray, sub_dir_path: String = "") -> PackedStringArray:
     if !base_path.ends_with("/"):
@@ -65,6 +75,7 @@ static func get_filter_from_string(filter_text: String) -> PackedStringArray:
 
 static func match_filter(file_path: String, filters: PackedStringArray) -> bool:
     for filter: String in filters:
-        if file_path.match(filter):
+        # always exclude UID files
+        if file_path.match(filter) && !file_path.match("*.gd.uid"):
             return true
     return false

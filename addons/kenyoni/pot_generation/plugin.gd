@@ -29,7 +29,7 @@ func _enter_tree() -> void:
     var localization: Control = proj_settings.get_child(0).get_child(2)
     var localization_tabs: TabContainer = localization.get_child(0) as TabContainer
     localization_tabs.add_child(self._menu)
-    localization_tabs.set_tab_title(localization_tabs.get_tab_count() - 1, tr("POT Generation"))
+    localization_tabs.set_tab_title(localization_tabs.get_tab_count() - 1, tr("Template Generation"))
     # hide original POT Generation menu
     localization_tabs.set_tab_hidden(2, true)
 

@@ -17,20 +17,28 @@ You can split multiple patterns with commas, for example: `*.gd,*.tscn`.
 
 ## Compatibility
 
-| Godot | Version        |
-| ----- | -------------- |
-| 4.7   | >= 1.0.0       |
-| 4.6   | >= 1.0.0       |
-| 4.5   | 1.0.0  - 1.1.1 |
-| 4.4   | 1.0.0  - 1.1.1 |
-| 4.3   | 1.0.0  - 1.1.1 |
-| 4.2   | 1.0.0  - 1.1.1 |
+| Godot | Version       |
+| ----- | ------------- |
+| 4.8   | >= 1.3.0      |
+| 4.7   | 1.0.0 - 1.2.0 |
+| 4.6   | 1.0.0 - 1.2.0 |
+| 4.5   | 1.0.0 - 1.1.1 |
+| 4.4   | 1.0.0 - 1.1.1 |
+| 4.3   | 1.0.0 - 1.1.1 |
+| 4.2   | 1.0.0 - 1.1.1 |
 
 ## Screenshot
 
 ![POT generation screenshot](pot_generation/pot_generation.png "POT Generation")
 
 ## Changelog
+
+### 1.3.0
+
+- Require Godot 4.8
+- Updated the template generation wiring
+- Added `Add Project Title` option
+- Exclude always UID (`.gd.uid`) files from POT generation
 
 ### 1.2.0
 
