@@ -908,7 +908,7 @@ static func generate_image(qr_data: PackedByteArray, module_size: int = 1, light
 
     var dimension: int = sqrt(qr_data.size())
     var image_size: int = (dimension + 2 * quiet_zone_size) * module_size
-    var image: Image = Image.create_empty(image_size, image_size, false, Image.FORMAT_RGB8)
+    var image: Image = Image.create_empty(image_size, image_size, false, Image.FORMAT_RGBA8)
     image.fill(light_module_color)
 
     for y: int in range(dimension):

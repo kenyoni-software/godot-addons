@@ -166,6 +166,10 @@ Shift JIS encoding utility.
 
 ## Changelog
 
+### 2.1.0
+
+- Add alpha channel support for colors
+
 ### 2.0.0
 
 - Breaking Changes:
