@@ -47,7 +47,7 @@ The tool supports filtering by collection and searching icons by name. You can s
 
 - Require Godot 4.8
 - the UI is now an editor dock
-- Removal of main screen option (to get it as a popup, make the dock flotable)
+- Removal of main screen option (to get it as a popup, make the dock floatable)
 
 ### 1.6.1
 
