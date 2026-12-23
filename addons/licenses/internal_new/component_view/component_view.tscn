@@ -1,0 +1,230 @@
+[gd_scene format=3 uid="uid://dfexvjht32g1h"]
+
+[ext_resource type="Script" uid="uid://xysg7m0nebcj" path="res://addons/licenses/internal_new/component_view/component_view.gd" id="1_yuw0k"]
+[ext_resource type="Script" uid="uid://cx01kx67xfuvc" path="res://addons/licenses/internal_new/component_view/header.gd" id="2_03ic7"]
+[ext_resource type="PackedScene" uid="uid://buc05hi2yis8x" path="res://addons/licenses/internal_new/component_view/item_key.tscn" id="3_03ic7"]
+[ext_resource type="PackedScene" uid="uid://cafo3wu0uc3vi" path="res://addons/licenses/internal_new/utils/linked_tab_bar.tscn" id="3_urt55"]
+[ext_resource type="Script" uid="uid://kns8pehr8tye" path="res://addons/licenses/internal_new/component_view/metadata.gd" id="4_4sful"]
+[ext_resource type="Script" uid="uid://dxd40phr44y62" path="res://addons/licenses/internal_new/component_view/resource_paths.gd" id="6_eb2kr"]
+[ext_resource type="Script" uid="uid://dgcbowfgm2mx4" path="res://addons/licenses/internal_new/component_view/copyright_licenses.gd" id="7_ssga2"]
+
+[node name="component" type="VBoxContainer" unique_id=1457423754]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_yuw0k")
+
+[node name="header" type="HBoxContainer" parent="." unique_id=357497296 node_paths=PackedStringArray("_name_label", "_id_label", "_category_label", "_duplicate_button")]
+layout_mode = 2
+script = ExtResource("2_03ic7")
+_name_label = NodePath("title/name")
+_id_label = NodePath("title/h_box_container/id")
+_category_label = NodePath("title/h_box_container/category")
+_duplicate_button = NodePath("duplicate")
+
+[node name="title" type="VBoxContainer" parent="header" unique_id=1020344637]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="name" type="Label" parent="header/title" unique_id=1739559715]
+layout_mode = 2
+
+[node name="h_box_container" type="HBoxContainer" parent="header/title" unique_id=1789548791]
+layout_mode = 2
+
+[node name="id" type="Label" parent="header/title/h_box_container" unique_id=93388027]
+layout_mode = 2
+
+[node name="category" type="Label" parent="header/title/h_box_container" unique_id=1754135587]
+layout_mode = 2
+
+[node name="duplicate" type="Button" parent="header" unique_id=280480015]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="metadata" type="PanelContainer" parent="." unique_id=267207297]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="margin_container" type="MarginContainer" parent="metadata" unique_id=1160944036]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="v_box_container" type="VBoxContainer" parent="metadata/margin_container" unique_id=1875611074]
+layout_mode = 2
+
+[node name="tab_bar" parent="metadata/margin_container/v_box_container" unique_id=1271756667 node_paths=PackedStringArray("tab_container") instance=ExtResource("3_urt55")]
+layout_mode = 2
+current_tab = 0
+tab_count = 3
+tab_0/title = "Metadata"
+tab_1/title = "Resource Paths"
+tab_2/title = "Copyright & Licenses"
+tab_container = NodePath("../scroll_container/tab_container")
+
+[node name="scroll_container" type="ScrollContainer" parent="metadata/margin_container/v_box_container" unique_id=35620191]
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="tab_container" type="TabContainer" parent="metadata/margin_container/v_box_container/scroll_container" unique_id=1559218423]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+current_tab = 0
+tabs_visible = false
+
+[node name="metadata" type="GridContainer" parent="metadata/margin_container/v_box_container/scroll_container/tab_container" unique_id=783500671 node_paths=PackedStringArray("_identifier_key", "_identifier_edit", "_name_key", "_name_edit", "_category_key", "_category_edit", "_version_key", "_version_edit", "_contact_key", "_contact_edit", "_website_key", "_website_edit", "_open_website_button", "_description_key", "_description_edit")]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 10
+columns = 2
+script = ExtResource("4_4sful")
+_identifier_key = NodePath("identifier_key")
+_identifier_edit = NodePath("id_edit")
+_name_key = NodePath("name_key")
+_name_edit = NodePath("name_edit")
+_category_key = NodePath("category_key")
+_category_edit = NodePath("category_edit")
+_version_key = NodePath("version_key")
+_version_edit = NodePath("version_edit")
+_contact_key = NodePath("contact_key")
+_contact_edit = NodePath("contact_edit")
+_website_key = NodePath("website_key")
+_website_edit = NodePath("h_box_container/website_edit")
+_open_website_button = NodePath("h_box_container/open_website")
+_description_key = NodePath("description_key")
+_description_edit = NodePath("description_edit")
+metadata/_tab_index = 0
+
+[node name="identifier_key" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/metadata" unique_id=1313430526 instance=ExtResource("3_03ic7")]
+layout_mode = 2
+text = "Identifier"
+
+[node name="id_edit" type="LineEdit" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/metadata" unique_id=1192511206]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="name_key" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/metadata" unique_id=959491950 instance=ExtResource("3_03ic7")]
+layout_mode = 2
+text = "Name"
+
+[node name="name_edit" type="LineEdit" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/metadata" unique_id=1544372361]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="category_key" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/metadata" unique_id=2094709381 instance=ExtResource("3_03ic7")]
+layout_mode = 2
+text = "Category"
+
+[node name="category_edit" type="LineEdit" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/metadata" unique_id=1448499068]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="version_key" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/metadata" unique_id=1747956081 instance=ExtResource("3_03ic7")]
+layout_mode = 2
+text = "Version"
+
+[node name="version_edit" type="LineEdit" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/metadata" unique_id=1759693447]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="contact_key" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/metadata" unique_id=439825561 instance=ExtResource("3_03ic7")]
+layout_mode = 2
+text = "Contact"
+
+[node name="contact_edit" type="LineEdit" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/metadata" unique_id=1619741425]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="website_key" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/metadata" unique_id=1032909225 instance=ExtResource("3_03ic7")]
+layout_mode = 2
+text = "Website"
+
+[node name="h_box_container" type="HBoxContainer" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/metadata" unique_id=1433363007]
+layout_mode = 2
+
+[node name="website_edit" type="LineEdit" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/metadata/h_box_container" unique_id=584527982]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="open_website" type="Button" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/metadata/h_box_container" unique_id=1325336399]
+layout_mode = 2
+
+[node name="description_key" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/metadata" unique_id=1043158545 instance=ExtResource("3_03ic7")]
+layout_mode = 2
+text = "Description"
+
+[node name="description_edit" type="TextEdit" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/metadata" unique_id=713045771]
+custom_maximum_size = Vector2(-1, 200)
+layout_mode = 2
+scroll_fit_content_height = true
+
+[node name="resource_paths" type="VBoxContainer" parent="metadata/margin_container/v_box_container/scroll_container/tab_container" unique_id=1553784556 node_paths=PackedStringArray("_add_button", "_items")]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("6_eb2kr")
+_add_button = NodePath("header/add")
+_items = NodePath("resource_path_items")
+metadata/_tab_index = 1
+
+[node name="header" type="HBoxContainer" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/resource_paths" unique_id=2099405292]
+layout_mode = 2
+
+[node name="label" type="Label" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/resource_paths/header" unique_id=580253131]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Linked Resources"
+
+[node name="add" type="Button" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/resource_paths/header" unique_id=1364022194]
+layout_mode = 2
+
+[node name="resource_path_items" type="VBoxContainer" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/resource_paths" unique_id=543549655]
+layout_mode = 2
+
+[node name="copyright_licenses" type="VBoxContainer" parent="metadata/margin_container/v_box_container/scroll_container/tab_container" unique_id=1453383264 node_paths=PackedStringArray("_add_copyright_button", "_copyright_items", "_add_license_button", "_license_items")]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("7_ssga2")
+_add_copyright_button = NodePath("copyright_header/add_copyright")
+_copyright_items = NodePath("copyright_items")
+_add_license_button = NodePath("licenses_header/add_license")
+_license_items = NodePath("license_items")
+metadata/_tab_index = 2
+
+[node name="copyright_header" type="HBoxContainer" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/copyright_licenses" unique_id=18848247]
+layout_mode = 2
+
+[node name="label" type="Label" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/copyright_licenses/copyright_header" unique_id=604244438]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Copyright"
+
+[node name="add_copyright" type="Button" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/copyright_licenses/copyright_header" unique_id=2040985915]
+layout_mode = 2
+
+[node name="copyright_items" type="VBoxContainer" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/copyright_licenses" unique_id=347914685]
+layout_mode = 2
+
+[node name="licenses_header" type="HBoxContainer" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/copyright_licenses" unique_id=1758406903]
+layout_mode = 2
+
+[node name="label" type="Label" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/copyright_licenses/licenses_header" unique_id=33246625]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Licenses"
+
+[node name="add_license" type="Button" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/copyright_licenses/licenses_header" unique_id=1275745478]
+layout_mode = 2
+
+[node name="license_items" type="VBoxContainer" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/copyright_licenses" unique_id=531176329]
+layout_mode = 2

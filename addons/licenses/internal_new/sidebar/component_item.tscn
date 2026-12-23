@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://bwvf0fc10gah2"]
+
+[ext_resource type="Script" uid="uid://tr6potu0v2qi" path="res://addons/licenses/internal_new/sidebar/component_item.gd" id="1_rhv3p"]
+[ext_resource type="PackedScene" uid="uid://cbhx473x4lul7" path="res://addons/licenses/internal_new/utils/warn.tscn" id="2_g0oa2"]
+
+[node name="component_item" type="PanelContainer" unique_id=1838498332 node_paths=PackedStringArray("_name_label", "_warn_icon", "_delete_button")]
+offset_right = 21.0
+offset_bottom = 23.0
+script = ExtResource("1_rhv3p")
+_name_label = NodePath("h_box_container/name")
+_warn_icon = NodePath("h_box_container/warn")
+_delete_button = NodePath("h_box_container/delete")
+
+[node name="h_box_container" type="HBoxContainer" parent="." unique_id=1273549362]
+layout_mode = 2
+
+[node name="name" type="Label" parent="h_box_container" unique_id=1161470137]
+layout_mode = 2
+size_flags_horizontal = 19
+
+[node name="warn" parent="h_box_container" unique_id=708693934 instance=ExtResource("2_g0oa2")]
+layout_mode = 2
+
+[node name="delete" type="Button" parent="h_box_container" unique_id=942580129]
+layout_mode = 2

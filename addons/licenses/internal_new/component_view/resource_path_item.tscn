@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://b4lmkiw1bkb0h"]
+
+[ext_resource type="Script" uid="uid://soctnfco80dx" path="res://addons/licenses/internal_new/component_view/resource_path_item.gd" id="1_4kcxu"]
+[ext_resource type="PackedScene" uid="uid://cbhx473x4lul7" path="res://addons/licenses/internal_new/utils/warn.tscn" id="1_dncsu"]
+
+[node name="resource_path_item" type="HBoxContainer" unique_id=172064155 node_paths=PackedStringArray("_open_dir_button", "_warn_icon", "_edit", "_remove_button")]
+script = ExtResource("1_4kcxu")
+_open_dir_button = NodePath("open_dir")
+_warn_icon = NodePath("warn")
+_edit = NodePath("path")
+_remove_button = NodePath("remove")
+
+[node name="warn" parent="." unique_id=708693934 instance=ExtResource("1_dncsu")]
+visible = false
+layout_mode = 2
+hide_if_none = true
+
+[node name="path" type="LineEdit" parent="." unique_id=339070264]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="open_dir" type="Button" parent="." unique_id=694760150]
+layout_mode = 2
+
+[node name="remove" type="Button" parent="." unique_id=1716757583]
+layout_mode = 2

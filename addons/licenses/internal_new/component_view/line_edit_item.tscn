@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://bbywfvqyn03sf"]
+
+[ext_resource type="Script" uid="uid://dli5w1o58v5kh" path="res://addons/licenses/internal_new/component_view/line_edit_item.gd" id="1_quhte"]
+[ext_resource type="PackedScene" uid="uid://cbhx473x4lul7" path="res://addons/licenses/internal_new/utils/warn.tscn" id="2_a8s0l"]
+
+[node name="line_edit_item" type="HBoxContainer" unique_id=172064155 node_paths=PackedStringArray("_warn_icon", "_edit", "_remove_button")]
+script = ExtResource("1_quhte")
+_warn_icon = NodePath("warn")
+_edit = NodePath("edit")
+_remove_button = NodePath("remove")
+
+[node name="warn" parent="." unique_id=708693934 instance=ExtResource("2_a8s0l")]
+visible = false
+layout_mode = 2
+hide_if_none = true
+
+[node name="edit" type="LineEdit" parent="." unique_id=339070264]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="remove" type="Button" parent="." unique_id=1716757583]
+layout_mode = 2
