@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://cmf7scgpbg7j8"]
+
+[ext_resource type="Script" uid="uid://3ctspqmm76x1" path="res://addons/licenses/internal/sidebar/toolbar.gd" id="1_xb05j"]
+
+[node name="toolbar" type="HBoxContainer" unique_id=869790450 node_paths=PackedStringArray("_add_menu", "_dep_label", "_dep_count", "_menu_button")]
+script = ExtResource("1_xb05j")
+_add_menu = NodePath("add_menu")
+_dep_label = NodePath("dependencies")
+_dep_count = NodePath("dep_count")
+_menu_button = NodePath("menu")
+
+[node name="dependencies" type="Label" parent="." unique_id=481272346]
+layout_mode = 2
+size_flags_horizontal = 4
+tooltip_text = "Number of built-in engine dependencies"
+text = "Dependencies"
+
+[node name="dep_count" type="Label" parent="." unique_id=1854942350]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Number of built-in engine dependencies"
+text = "0"
+
+[node name="add_menu" type="MenuButton" parent="." unique_id=1216546328]
+layout_mode = 2
+
+[node name="menu" type="MenuButton" parent="." unique_id=297306011]
+layout_mode = 2

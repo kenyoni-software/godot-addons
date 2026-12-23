@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://c8r4w2y6qam1s"]
+
+[ext_resource type="Script" uid="uid://bq2x7wam4k1n3" path="res://addons/licenses/internal/component_view/license_item.gd" id="1_licen"]
+[ext_resource type="PackedScene" uid="uid://cbhx473x4lul7" path="res://addons/licenses/internal/utils/warn.tscn" id="2_warnl"]
+
+[node name="license_item" type="VBoxContainer" unique_id=1843925017 node_paths=PackedStringArray("_name_edit", "_identifier_edit", "_web_edit", "_file_edit", "_browse_button", "_text_edit", "_remove_button", "_warn_icon")]
+script = ExtResource("1_licen")
+_name_edit = NodePath("header/name")
+_identifier_edit = NodePath("header/identifier")
+_web_edit = NodePath("web")
+_file_edit = NodePath("file_container/file")
+_browse_button = NodePath("file_container/browse")
+_text_edit = NodePath("text")
+_remove_button = NodePath("header/remove")
+_warn_icon = NodePath("header/warn")
+
+[node name="header" type="HBoxContainer" parent="." unique_id=1843925101]
+layout_mode = 2
+
+[node name="name" type="LineEdit" parent="header" unique_id=1843925102]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Name"
+
+[node name="identifier" type="LineEdit" parent="header" unique_id=1843925103]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Identifier"
+
+[node name="warn" parent="header" unique_id=1843925104 instance=ExtResource("2_warnl")]
+visible = false
+layout_mode = 2
+hide_if_none = true
+
+[node name="remove" type="Button" parent="header" unique_id=1843925105]
+layout_mode = 2
+
+[node name="web" type="LineEdit" parent="." unique_id=1843925106]
+layout_mode = 2
+placeholder_text = "Web"
+
+[node name="file_container" type="HBoxContainer" parent="." unique_id=1843925107]
+layout_mode = 2
+
+[node name="file" type="LineEdit" parent="file_container" unique_id=1843925108]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "License file"
+
+[node name="browse" type="Button" parent="file_container" unique_id=1843925109]
+layout_mode = 2
+
+[node name="text" type="TextEdit" parent="." unique_id=1843925110]
+custom_minimum_size = Vector2(0, 100)
+custom_maximum_size = Vector2(0, 200)
+layout_mode = 2
+scroll_fit_content_height = true
+placeholder_text = "License text"

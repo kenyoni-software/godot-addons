@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://b62bc0rxikxil"]
+
+[ext_resource type="Script" uid="uid://bwisse0wl2rgc" path="res://addons/licenses/internal/sidebar/category_item.gd" id="1_bacls"]
+
+[node name="category_item" type="HBoxContainer" unique_id=1941339116 node_paths=PackedStringArray("_category_edit", "_count_label")]
+script = ExtResource("1_bacls")
+_category_edit = NodePath("category")
+_count_label = NodePath("count")
+
+[node name="category" type="LineEdit" parent="." unique_id=1501076286]
+layout_mode = 2
+size_flags_horizontal = 19
+flat = true
+
+[node name="count" type="Label" parent="." unique_id=1359422524]
+layout_mode = 2

@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://buc05hi2yis8x"]
+
+[ext_resource type="Script" uid="uid://cita2s4gftkqm" path="res://addons/licenses/internal/component_view/item_key.gd" id="1_u3ooy"]
+[ext_resource type="PackedScene" uid="uid://cbhx473x4lul7" path="res://addons/licenses/internal/utils/warn.tscn" id="2_id8dn"]
+
+[node name="item_key" type="HBoxContainer" unique_id=1313430526 node_paths=PackedStringArray("_text_label", "_warn_icon")]
+script = ExtResource("1_u3ooy")
+_text_label = NodePath("label")
+_warn_icon = NodePath("warn")
+
+[node name="label" type="Label" parent="." unique_id=2001969962]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="warn" parent="." unique_id=708693934 instance=ExtResource("2_id8dn")]
+layout_mode = 2

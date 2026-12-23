@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://73pjea1mmflk"]
+
+[ext_resource type="Script" uid="uid://biypvko6gith0" path="res://addons/licenses/internal/toolbar.gd" id="1_rlotw"]
+[ext_resource type="PackedScene" uid="uid://cbhx473x4lul7" path="res://addons/licenses/internal/utils/warn.tscn" id="2_warn"]
+
+[node name="toolbar" type="HBoxContainer" unique_id=939620079 node_paths=PackedStringArray("_menu_button", "_warn_icon", "_path_label", "_is_project_label")]
+offset_right = 13.0
+offset_bottom = 23.0
+script = ExtResource("1_rlotw")
+_menu_button = NodePath("menu")
+_warn_icon = NodePath("warn")
+_path_label = NodePath("path")
+_is_project_label = NodePath("project_label")
+
+[node name="path" type="Label" parent="." unique_id=1306932055]
+layout_mode = 2
+
+[node name="warn" parent="." unique_id=708693934 instance=ExtResource("2_warn")]
+visible = false
+layout_mode = 2
+hide_if_none = true
+
+[node name="project_label" type="Label" parent="." unique_id=915675705]
+layout_mode = 2
+
+[node name="spacer" type="Control" parent="." unique_id=1096734269]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="menu" type="MenuButton" parent="." unique_id=1629291953]
+layout_mode = 2

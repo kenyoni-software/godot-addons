@@ -1,0 +1,54 @@
+@tool
+extends TextureRect
+
+enum State {
+    NONE,
+    WARNING,
+    ERROR,
+    WARNING_AND_ERROR
+}
+
+class Warning:
+    extends RefCounted
+
+    var state: State = State.NONE
+    var description: String = ""
+
+@export var state: State = State.NONE:
+    set = set_state
+@export var description: String = "":
+    set = set_description
+@export var hide_if_none: bool = false:
+    set = set_hide_if_none
+
+func set_state(new_state: State) -> void:
+    state = new_state
+    match new_state:
+        State.WARNING:
+            self.texture = self.get_theme_icon(&"Warning", &"EditorIcons")
+        State.ERROR:
+            self.texture = self.get_theme_icon(&"Error", &"EditorIcons")
+        State.WARNING_AND_ERROR:
+            self.texture = self.get_theme_icon(&"ErrorWarning", &"EditorIcons")
+        _:
+            self.texture = null
+    self.visible = !(hide_if_none && new_state == State.NONE)
+
+func set_description(new_description: String) -> void:
+    description = new_description
+    self.tooltip_text = new_description
+
+func set_hide_if_none(new_hide_if_none: bool) -> void:
+    hide_if_none = new_hide_if_none
+    self.visible = !(hide_if_none && self.state == State.NONE)
+
+func set_warning(warning: Warning) -> void:
+    if warning == null:
+        self.state = State.NONE
+        self.description = ""
+    else:
+        self.state = warning.state
+        self.description = warning.description
+
+func clear_warning() -> void:
+    self.set_warning(null)

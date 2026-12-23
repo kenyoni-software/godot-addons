@@ -1,6 +1,0 @@
-[gd_scene format=3 uid="uid://cafo3wu0uc3vi"]
-
-[ext_resource type="Script" uid="uid://csv24kuqhs8s0" path="res://addons/licenses/internal_new/utils/linked_tab_bar.gd" id="1_pq7ra"]
-
-[node name="tab_bar" type="TabBar" unique_id=1271756667]
-script = ExtResource("1_pq7ra")

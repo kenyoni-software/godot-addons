@@ -1,0 +1,157 @@
+@tool
+extends VBoxContainer
+
+const Component := preload("res://addons/licenses/component.gd")
+const Warn := preload("res://addons/licenses/internal/utils/warn.gd")
+
+signal remove()
+signal changed()
+
+@export var readonly: bool = false:
+    set = set_readonly
+
+@export var _name_edit: LineEdit
+@export var _identifier_edit: LineEdit
+@export var _web_edit: LineEdit
+@export var _file_edit: LineEdit
+@export var _browse_button: Button
+@export var _text_edit: TextEdit
+@export var _remove_button: Button
+@export var _warn_icon: Warn
+
+var license: Component.License:
+    set = set_license
+
+var _updating: bool = false
+
+func set_license(new_license: Component.License) -> void:
+    license = new_license
+    if self._name_edit != null:
+        self._refresh()
+
+func set_readonly(new_readonly: bool) -> void:
+    readonly = new_readonly
+    if self._name_edit != null:
+        self._name_edit.editable = !new_readonly
+    if self._identifier_edit != null:
+        self._identifier_edit.editable = !new_readonly
+    if self._web_edit != null:
+        self._web_edit.editable = !new_readonly
+    if self._file_edit != null:
+        self._file_edit.editable = !new_readonly
+    if self._text_edit != null:
+        self._text_edit.editable = !new_readonly
+    if self._browse_button != null:
+        self._browse_button.disabled = new_readonly
+    if self._remove_button != null:
+        self._remove_button.disabled = new_readonly
+
+func _ready() -> void:
+    self._remove_button.icon = self.get_theme_icon(&"Remove", &"EditorIcons")
+    self._remove_button.tooltip_text = "Remove license"
+    self._browse_button.icon = self.get_theme_icon(&"FolderBrowse", &"EditorIcons")
+    self._browse_button.tooltip_text = "Select license file"
+
+    self._name_edit.text_changed.connect(self._on_name_changed)
+    self._identifier_edit.text_changed.connect(self._on_identifier_changed)
+    self._web_edit.text_changed.connect(self._on_web_changed)
+    self._file_edit.text_changed.connect(self._on_file_changed)
+    self._text_edit.text_changed.connect(self._on_text_changed)
+    self._browse_button.pressed.connect(self._on_browse_pressed)
+    self._remove_button.pressed.connect(self.remove.emit)
+
+    self._refresh()
+    self.readonly = self.readonly
+
+func _refresh() -> void:
+    self._updating = true
+    if self.license != null:
+        self._name_edit.text = self.license.name
+        self._identifier_edit.text = self.license.identifier
+        self._web_edit.text = self.license.web
+        self._file_edit.text = self.license.file
+        self._text_edit.text = self.license.text
+    else:
+        self._name_edit.text = ""
+        self._identifier_edit.text = ""
+        self._web_edit.text = ""
+        self._file_edit.text = ""
+        self._text_edit.text = ""
+    self._updating = false
+    self._update_warnings()
+
+func _update_warnings() -> void:
+    if self._warn_icon == null:
+        return
+    if self.license == null:
+        self._warn_icon.clear_warning()
+        return
+    var descriptions: PackedStringArray = []
+    if self.license.name == "":
+        descriptions.append("license name is empty")
+    if self.license.file != "" && !FileAccess.file_exists(self.license.file):
+        descriptions.append("license file '" + self.license.file + "' does not exist")
+    if descriptions.is_empty():
+        self._warn_icon.clear_warning()
+    else:
+        var warning: Warn.Warning = Warn.Warning.new()
+        warning.state = Warn.State.WARNING
+        warning.description = "\n".join(descriptions)
+        self._warn_icon.set_warning(warning)
+
+func _notify_changed() -> void:
+    if self._updating || self.license == null || self.readonly:
+        return
+    self._update_warnings()
+    self.changed.emit()
+
+func _on_name_changed(new_text: String) -> void:
+    if self._updating || self.license == null || self.readonly:
+        return
+    self.license.name = new_text
+    self._notify_changed()
+
+func _on_identifier_changed(new_text: String) -> void:
+    if self._updating || self.license == null || self.readonly:
+        return
+    self.license.identifier = new_text
+    self._notify_changed()
+
+func _on_web_changed(new_text: String) -> void:
+    if self._updating || self.license == null || self.readonly:
+        return
+    self.license.web = new_text
+    self._notify_changed()
+
+func _on_file_changed(new_text: String) -> void:
+    if self._updating || self.license == null || self.readonly:
+        return
+    self.license.file = new_text
+    self._notify_changed()
+
+func _on_text_changed() -> void:
+    if self._updating || self.license == null || self.readonly:
+        return
+    self.license.text = self._text_edit.text
+    self._notify_changed()
+
+func _on_browse_pressed() -> void:
+    if self.license == null || self.readonly || !Engine.is_editor_hint():
+        return
+    var dialog: EditorFileDialog = EditorFileDialog.new()
+    if dialog == null:
+        return
+    self.add_child(dialog)
+    dialog.access = EditorFileDialog.ACCESS_RESOURCES
+    dialog.file_mode = EditorFileDialog.FILE_MODE_OPEN_FILE
+    dialog.close_requested.connect(dialog.queue_free)
+    dialog.file_selected.connect(self._on_file_selected)
+    dialog.popup_centered_ratio(0.4)
+
+func _on_file_selected(path: String) -> void:
+    if self.license == null || self.readonly:
+        return
+    self.license.file = path
+    self._file_edit.text = path
+    self._update_warnings()
+    self.changed.emit()

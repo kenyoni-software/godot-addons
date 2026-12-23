@@ -1,165 +1,104 @@
 @tool
 extends HBoxContainer
 
-const Licenses := preload("res://addons/licenses/licenses.gd")
-const Component := preload("res://addons/licenses/component.gd")
-const ComponentTree := preload("res://addons/licenses/internal/components_tree.gd")
+const Warn := preload("res://addons/licenses/internal/utils/warn.gd")
 
-signal add_component(comp: Component)
-signal show_engine_components(show: bool)
+signal load_catalog_requested(path: String)
+signal use_as_project_catalog_requested()
 
-@export var _menu_button: Button = null
-@export var _add_button: Button = null
+enum MenuOptions {
+    LOAD_LICENSE_CATALOG,
+    USE_AS_PROJECT_CATALOG
+}
 
-var _menu: PopupMenu
-var _add_menu: PopupMenu
-var _add_plugin_menu: PopupMenu
-var _add_engine_menu: PopupMenu
+@export var _menu_button: MenuButton
+@export var _warn_icon: Warn
+@export var _path_label: Label
+@export var _is_project_label: Label
+
+@export var path: String:
+    set = set_path
+@export var is_project: bool:
+    set = set_is_project
+
+var _error: String = ""
+
+func set_path(new_path: String) -> void:
+    path = new_path
+    if self._path_label != null:
+        self._path_label.text = new_path
+        self._update_tooltip()
+
+func set_is_project(new_is_project: bool) -> void:
+    is_project = new_is_project
+    if self._is_project_label != null:
+        var menu: PopupMenu = self._menu_button.get_popup()
+        var idx: int = menu.get_item_index(MenuOptions.USE_AS_PROJECT_CATALOG)
+        if new_is_project:
+            self._is_project_label.text = "Project Catalog"
+            self._is_project_label.tooltip_text = "This file is set as the project catalog and will be included in the project when exported."
+            if idx != -1:
+                menu.set_item_disabled(idx, true)
+        else:
+            self._is_project_label.text = ""
+            self._is_project_label.tooltip_text = ""
+            if idx != -1:
+                menu.set_item_disabled(idx, false)
+
+func set_error(new_error: String) -> void:
+    _error = new_error
+    if self._warn_icon != null:
+        if new_error == "":
+            self._warn_icon.clear_warning()
+        else:
+            var warning: Warn.Warning = Warn.Warning.new()
+            warning.state = Warn.State.ERROR
+            warning.description = new_error
+            self._warn_icon.set_warning(warning)
+    self._update_tooltip()
+
+func _update_tooltip() -> void:
+    if self._path_label == null:
+        return
+    if self._error != "":
+        self._path_label.tooltip_text = self._error
+    else:
+        self._path_label.tooltip_text = self.path
 
 func _ready() -> void:
     self._menu_button.icon = self.get_theme_icon(&"GuiTabMenuHl", &"EditorIcons")
-    self._menu_button.pressed.connect(self._on_menu_pressed)
-    self._add_button.icon = self.get_theme_icon(&"Add", &"EditorIcons")
-    self._add_button.pressed.connect(self._on_add_pressed)
+    var menu: PopupMenu = self._menu_button.get_popup()
+    menu.add_icon_item(self.get_theme_icon(&"FolderBrowse", &"EditorIcons"), "Load another License catalog", MenuOptions.LOAD_LICENSE_CATALOG)
+    menu.add_item("Use as the project catalog", MenuOptions.USE_AS_PROJECT_CATALOG)
+    menu.id_pressed.connect(self._on_menu_id_pressed)
 
-    self._menu = PopupMenu.new()
-    self._menu.add_check_item("Show Engine Components", 0)
-    self._menu.id_pressed.connect(self._on_menu_id_pressed)
-    self.add_child(self._menu)
-
-    self._add_menu = PopupMenu.new()
-    self._add_plugin_menu = PopupMenu.new()
-    self._add_plugin_menu.id_pressed.connect(self._on_plugin_add_id_pressed)
-    self._add_menu.add_child(self._add_plugin_menu)
-    self._create_plugin_menu_items()
-    self._create_engine_menu_items()
-    self._add_menu.add_item("New Component", 0)
-    self._add_menu.set_item_icon(0, get_theme_icon(&"New", &"EditorIcons"))
-    self._add_menu.add_submenu_node_item("Generate from Addon", self._add_plugin_menu, 1)
-    self._add_menu.set_item_icon(1, get_theme_icon(&"EditorPlugin", &"EditorIcons"))
-    self._add_menu.add_submenu_node_item("Generate from Engine", self._add_engine_menu, 2)
-    self._add_menu.set_item_icon(2, get_theme_icon(&"Godot", &"EditorIcons"))
-    self._add_menu.id_pressed.connect(self._on_add_id_pressed)
-    self.add_child(self._add_menu)
-
-# get plugin config as dictionary
-func _get_plugin_config(path: String) -> Dictionary:
-    var config: ConfigFile = ConfigFile.new()
-    var err: int = config.load(path)
-    if err != OK:
-        push_warning("Could not load " + path)
-        return {}
-
-    var cfg_data: Dictionary = {}
-    for section: String in config.get_sections():
-        var section_data: Dictionary = {}
-        for key: String in config.get_section_keys(section):
-            section_data[key] = config.get_value(section, key)
-        cfg_data[section] = section_data
-    return cfg_data
-
-func _create_engine_menu_items() -> void:
-    self._add_engine_menu = PopupMenu.new()
-    self._add_engine_menu.id_pressed.connect(self._on_engine_add_id_pressed)
-    self._add_menu.add_child(self._add_engine_menu)
-
-    var idx: int = 0
-    for info: Dictionary in Engine.get_copyright_info():
-        self._add_engine_menu.add_item(info["name"])
-        self._add_engine_menu.set_item_metadata(idx, info["name"])
-        idx = idx + 1
-
-    # set max size to ~10 items
-    var min_size: Vector2 = self._add_engine_menu.get_contents_minimum_size()
-    min_size.y = 280
-    self._add_engine_menu.max_size = min_size
-
-class _PluginItem:
-    extends RefCounted
-
-    var name: String
-    var path: String
-
-    func _init(name: String, path: String) -> void:
-        self.name = name
-        self.path = path
-
-## will delete the existing menu and recreate it
-func _create_plugin_menu_items() -> void:
-    self._add_plugin_menu.clear(true)
-
-    var plugins: Array[_PluginItem] = []
-    for path: String in self._get_plugin_paths("res://addons/"):
-        var cfg: Dictionary = self._get_plugin_config(path)
-        var name: String = cfg.get("plugin", {}).get("name", "")
-        if name == "":
-            push_warning("Addon at " + path + " has no name, skipping...")
-            continue
-        plugins.append(_PluginItem.new(name, path))
-
-    plugins.sort_custom(func(lhs: _PluginItem, rhs: _PluginItem) -> bool:
-        return lhs.name.nocasecmp_to(rhs.name) == -1
-    )
-
-    for idx: int in range(len(plugins)):
-        var item: _PluginItem = plugins[idx]
-        self._add_plugin_menu.add_item(item.name)
-        self._add_plugin_menu.set_item_tooltip(idx, item.path)
-        self._add_plugin_menu.set_item_metadata(idx, item.path)
-        idx = idx + 1
-    # set max size to ~10 items
-    var min_size: Vector2 = self._add_plugin_menu.get_contents_minimum_size()
-    min_size.y = 284
-    self._add_plugin_menu.max_size = min_size
-
-## Scans for plugins recursively
-func _get_plugin_paths(path: String) -> PackedStringArray:
-    var plugins: PackedStringArray = []
-    for dir: String in DirAccess.get_directories_at(path):
-        var plugin_path: String = path.path_join(dir)
-        var cfg_path: String = plugin_path.path_join("plugin.cfg")
-        if FileAccess.file_exists(cfg_path):
-            plugins.append(cfg_path)
-        plugins.append_array(self._get_plugin_paths(path.path_join(dir)))
-    return plugins
-
-func _on_add_pressed() -> void:
-    self._add_menu.popup_on_parent(Rect2(self._add_button.global_position + Vector2(0.0, self._add_button.size.y), self._add_menu.get_contents_minimum_size()))
-
-func _on_menu_pressed() -> void:
-    self._menu.popup_on_parent(Rect2(self._menu_button.global_position + Vector2(0.0, self._menu_button.size.y), self._menu.get_contents_minimum_size()))
-
-# add license entry based on engine entry
-func _on_engine_add_id_pressed(id: int) -> void:
-    var component: Component = Licenses.get_engine_component(self._add_engine_menu.get_item_metadata(id))
-    if component == null:
-        return
-    component.readonly = false
-    self.add_component.emit(component)
-
-# add component entry based on plugin cfg
-func _on_plugin_add_id_pressed(id: int) -> void:
-    var cfg: Dictionary = self._get_plugin_config(self._add_plugin_menu.get_item_metadata(id))
-    var component: Component = Component.new()
-    component.name = cfg["plugin"]["name"]
-    component.description = cfg["plugin"].get("description", "")
-    component.copyright.append(cfg["plugin"].get("author", ""))
-    component.version = cfg["plugin"].get("version", "")
-    if cfg["plugin"].has("license"):
-        var license: Component.License = Component.License.new()
-        license.name = cfg["plugin"]["license"]
-        component.licenses.append(license)
-    component.paths.append(self._add_plugin_menu.get_item_metadata(id).get_base_dir())
-    self.add_component.emit(component)
+    self.path = self.path
+    self.is_project = self.is_project
+    self.set_error(self._error)
 
 func _on_menu_id_pressed(id: int) -> void:
     match id:
-        0:
-            self._menu.toggle_item_checked(0)
-            self.show_engine_components.emit(self._menu.is_item_checked(0))
+        MenuOptions.LOAD_LICENSE_CATALOG:
+            self._open_load_dialog()
+        MenuOptions.USE_AS_PROJECT_CATALOG:
+            if !self.is_project:
+                self.use_as_project_catalog_requested.emit()
 
-func _on_add_id_pressed(id: int) -> void:
-    match id:
-        0:
-            var component: Component = Component.new()
-            self.add_component.emit(component)
+func _open_load_dialog() -> void:
+    if !Engine.is_editor_hint():
+        return
+    var dialog: EditorFileDialog = EditorFileDialog.new()
+    if dialog == null:
+        return
+    self.add_child(dialog)
+    dialog.access = EditorFileDialog.ACCESS_RESOURCES
+    dialog.file_mode = EditorFileDialog.FILE_MODE_OPEN_FILE
+    dialog.filters = ["*.json ; JSON files"]
+    if self.path != "":
+        dialog.current_path = ResourceUID.ensure_path(self.path)
+    dialog.close_requested.connect(dialog.queue_free)
+    dialog.file_selected.connect(self._on_file_selected)
+    dialog.popup_centered_ratio(0.4)
+
+func _on_file_selected(new_path: String) -> void:
+    self.load_catalog_requested.emit(new_path)

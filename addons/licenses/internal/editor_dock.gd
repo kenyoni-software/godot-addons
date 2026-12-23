@@ -2,9 +2,9 @@
 extends EditorDock
 
 const Component := preload("res://addons/licenses/component.gd")
-const Licenses := preload("res://addons/licenses/internal/licenses.gd")
+const LicenseManager := preload("res://addons/licenses/internal/license_manager.gd")
 
-@export var _licenses: Licenses
+@export var _license_manager: LicenseManager
 
 func _init() -> void:
     self.available_layouts = EditorDock.DOCK_LAYOUT_ALL | EditorDock.DOCK_LAYOUT_MAIN_SCREEN
@@ -12,4 +12,4 @@ func _init() -> void:
     self.default_slot = EditorDock.DOCK_SLOT_BOTTOM
 
 func show_component(comp: Component) -> void:
-    self._licenses.show_component(comp)
+    self._license_manager.show_component(comp)

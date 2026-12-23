@@ -1,0 +1,132 @@
+@tool
+extends VBoxContainer
+
+const Component := preload("res://addons/licenses/component.gd")
+const Warn := preload("res://addons/licenses/internal/utils/warn.gd")
+const LineEditItem := preload("res://addons/licenses/internal/component_view/line_edit_item.gd")
+const LineEditItemScene: PackedScene = preload("res://addons/licenses/internal/component_view/line_edit_item.tscn")
+const LicenseItem := preload("res://addons/licenses/internal/component_view/license_item.gd")
+const LicenseItemScene: PackedScene = preload("res://addons/licenses/internal/component_view/license_item.tscn")
+
+signal component_edited(component: Component)
+
+@export var _add_copyright_button: Button
+@export var _copyright_items: VBoxContainer
+@export var _add_license_button: Button
+@export var _license_items: VBoxContainer
+
+var _component: Component:
+    set = set_component
+var _updating: bool = false
+
+func set_component(new_component: Component) -> void:
+    _component = new_component
+
+func _ready() -> void:
+    self._add_copyright_button.icon = self.get_theme_icon(&"Add", &"EditorIcons")
+    self._add_copyright_button.tooltip_text = "Add copyright"
+    self._add_license_button.icon = self.get_theme_icon(&"Add", &"EditorIcons")
+    self._add_license_button.tooltip_text = "Add license"
+    self._add_copyright_button.pressed.connect(self._on_add_copyright_pressed)
+    self._add_license_button.pressed.connect(self._on_add_license_pressed)
+
+func refresh() -> void:
+    self._updating = true
+    self._clear_items()
+    if self._component != null:
+        self._add_copyright_button.disabled = self._component.readonly
+        self._add_license_button.disabled = self._component.readonly
+        for copyright_text: String in self._component.copyright:
+            self._add_copyright_item(copyright_text)
+        for license: Component.License in self._component.licenses:
+            self._add_license_item(license)
+    else:
+        self._add_copyright_button.disabled = true
+        self._add_license_button.disabled = true
+    self._updating = false
+
+func _clear_items() -> void:
+    for child: Node in self._copyright_items.get_children():
+        self._copyright_items.remove_child(child)
+        child.queue_free()
+    for child: Node in self._license_items.get_children():
+        self._license_items.remove_child(child)
+        child.queue_free()
+
+func _add_copyright_item(copyright_text: String) -> void:
+    var item: LineEditItem = LineEditItemScene.instantiate()
+    item.text_changed.connect(self._on_copyright_changed.bind(item))
+    item.remove.connect(self._on_copyright_remove.bind(item))
+    self._copyright_items.add_child(item)
+    item.text = copyright_text
+    item.readonly = self._component.readonly
+    self._update_copyright_warning(item, copyright_text)
+
+func _update_copyright_warning(item: LineEditItem, copyright_text: String) -> void:
+    if copyright_text == "":
+        var warning: Warn.Warning = Warn.Warning.new()
+        warning.state = Warn.State.WARNING
+        warning.description = "copyright is empty"
+        item.set_warning(warning)
+    else:
+        item.set_warning(null)
+
+func _add_license_item(license: Component.License) -> void:
+    var item: LicenseItem = LicenseItemScene.instantiate()
+    self._license_items.add_child(item)
+    item.changed.connect(self._on_license_changed)
+    item.remove.connect(self._on_license_remove.bind(item))
+    item.readonly = self._component.readonly
+    item.license = license
+
+func _on_add_copyright_pressed() -> void:
+    if self._component == null || self._component.readonly:
+        return
+    self._component.copyright.append("")
+    self._add_copyright_item("")
+    self.component_edited.emit(self._component)
+
+func _on_copyright_changed(new_text: String, item: LineEditItem) -> void:
+    if self._updating || self._component == null || self._component.readonly:
+        return
+    var index: int = item.get_index()
+    if index < 0 || index >= self._component.copyright.size():
+        return
+    self._component.copyright[index] = new_text
+    self._update_copyright_warning(item, new_text)
+    self.component_edited.emit(self._component)
+
+func _on_copyright_remove(item: LineEditItem) -> void:
+    if self._updating || self._component == null || self._component.readonly:
+        return
+    var index: int = item.get_index()
+    if index < 0 || index >= self._component.copyright.size():
+        return
+    self._component.copyright.remove_at(index)
+    self._copyright_items.remove_child(item)
+    item.queue_free()
+    self.component_edited.emit(self._component)
+
+func _on_add_license_pressed() -> void:
+    if self._component == null || self._component.readonly:
+        return
+    var license: Component.License = Component.License.new()
+    self._component.licenses.append(license)
+    self._add_license_item(license)
+    self.component_edited.emit(self._component)
+
+func _on_license_changed() -> void:
+    if self._updating || self._component == null || self._component.readonly:
+        return
+    self.component_edited.emit(self._component)
+
+func _on_license_remove(item: LicenseItem) -> void:
+    if self._updating || self._component == null || self._component.readonly:
+        return
+    var index: int = item.get_index()
+    if index < 0 || index >= self._component.licenses.size():
+        return
+    self._component.licenses.remove_at(index)
+    self._license_items.remove_child(item)
+    item.queue_free()
+    self.component_edited.emit(self._component)
