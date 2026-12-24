@@ -34,10 +34,12 @@ class License:
     func get_license_text() -> String:
         if self.text != "":
             return self.text
+        if self.file == "":
+            return "License text not available."
 
         var file: FileAccess = FileAccess.open(self.file, FileAccess.READ)
         if file == null:
-            return "License text not available. (Could not load file)"
+            return "License text not available. (Could not load file '%s')" % self.file
         var text: String = file.get_as_text()
         file = null
         return text
@@ -52,11 +54,11 @@ class License:
         }
 
     func deserialize(data: Dictionary):
-        self.name = data.get("name", "")
-        self.identifier = data.get("identifier", "")
-        self.text = data.get("text", "")
-        self.file = data.get("file", "")
-        self.web = data.get("web", "")
+        self.name = _get_string(data, "name")
+        self.identifier = _get_string(data, "identifier")
+        self.text = _get_string(data, "text")
+        self.file = _get_string(data, "file")
+        self.web = _get_string(data, "web")
         return self
 
     func duplicate():
@@ -68,6 +70,12 @@ class License:
         dup.web = self.web
 
         return dup
+
+    static func _get_string(data: Dictionary, key: String) -> String:
+        var value: Variant = data.get(key, "")
+        if typeof(value) == TYPE_STRING:
+            return value
+        return ""
 
 ## Identifier
 var id: String
@@ -119,16 +127,24 @@ func get_warnings() -> PackedStringArray:
     for idx: int in range(self.licenses.size()):
         var license: License = self.licenses[idx]
         if license.name == "":
-            res.append("license [" + str(idx) + "] name is empty")
+            res.append("license [%d] name is empty" % idx)
         if license.file != "" && !FileAccess.file_exists(license.file):
-            res.append("license [" + str(idx) + "] file '" + license.file + "' does not exst")
+            res.append("license [%d] file '%s' does not exist" % [idx, license.file])
+        if license.text == "" && license.file == "":
+            res.append("license [%d] has no text or file" % idx)
     if self.copyright.is_empty():
         res.append("no copyright")
+    for idx: int in range(self.copyright.size()):
+        if self.copyright[idx] == "":
+            res.append("copyright [%d] is empty" % idx)
     for idx: int in range(self.paths.size()):
         var path: String = self.paths[idx]
+        if path == "":
+            res.append("paths [%d] is empty" % idx)
+            continue
         if FileAccess.file_exists(path) || DirAccess.dir_exists_absolute(path):
             continue
-        res.append("paths [" + str(idx) + "] '" + path + "' does not exst")
+        res.append("paths [%d] '%s' does not exist" % [idx, path])
     return res
 
 func serialize() -> Dictionary:
@@ -149,17 +165,23 @@ func serialize() -> Dictionary:
     }
 
 func deserialize(data: Dictionary):
-    self.id = data.get("id", "")
-    self.category = data.get("category", "")
-    self.name = data.get("name", "")
-    self.version = data.get("version", "")
-    self.copyright = data.get("copyright", PackedStringArray())
-    self.contact = data.get("contact", "")
-    self.description = data.get("description", "")
-    self.web = data.get("web", "")
-    self.paths = data.get("paths", [])
-    for license: Dictionary in data.get("licenses", []):
-        self.licenses.append(License.new().deserialize(license))
+    self.id = _get_string(data, "id")
+    self.category = _get_string(data, "category")
+    self.name = _get_string(data, "name")
+    self.version = _get_string(data, "version")
+    self.copyright = _get_string_array(data, "copyright")
+    self.contact = _get_string(data, "contact")
+    self.description = _get_string(data, "description")
+    self.web = _get_string(data, "web")
+    self.paths = _get_string_array(data, "paths")
+    self.licenses.clear()
+    var raw_licenses: Variant = data.get("licenses", [])
+    if typeof(raw_licenses) == TYPE_ARRAY:
+        var license_array: Array = raw_licenses
+        for raw_license: Variant in license_array:
+            if typeof(raw_license) == TYPE_DICTIONARY:
+                var license_data: Dictionary = raw_license
+                self.licenses.append(License.new().deserialize(license_data))
     return self
 
 func duplicate():
@@ -170,9 +192,31 @@ func duplicate():
     dup.version = self.version
     dup.copyright = self.copyright.duplicate()
     dup.contact = self.contact
+    dup.description = self.description
     dup.web = self.web
     dup.paths = self.paths.duplicate()
     for license: License in self.licenses:
         dup.licenses.append(license.duplicate())
 
     return dup
+
+static func _get_string(data: Dictionary, key: String) -> String:
+    var value: Variant = data.get(key, "")
+    if typeof(value) == TYPE_STRING:
+        return value
+    return ""
+
+static func _get_string_array(data: Dictionary, key: String) -> PackedStringArray:
+    var result: PackedStringArray = []
+    var value: Variant = data.get(key, [])
+    if typeof(value) == TYPE_PACKED_STRING_ARRAY:
+        var packed: PackedStringArray = value
+        return packed.duplicate()
+    if typeof(value) != TYPE_ARRAY:
+        return result
+    var values: Array = value
+    for item: Variant in values:
+        if typeof(item) == TYPE_STRING:
+            var text: String = item
+            result.append(text)
+    return result
