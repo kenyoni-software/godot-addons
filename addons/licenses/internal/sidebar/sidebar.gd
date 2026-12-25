@@ -1,4 +1,4 @@
-@tool
+#@tool
 extends MarginContainer
 
 const Component := preload("res://addons/licenses/component.gd")
@@ -9,6 +9,7 @@ const ComponentItem := preload("res://addons/licenses/internal/sidebar/component
 const ComponentItemScene: PackedScene = preload("res://addons/licenses/internal/sidebar/component_item.tscn")
 const CategoryItem := preload("res://addons/licenses/internal/sidebar/category_item.gd")
 const CategoryItemScene: PackedScene = preload("res://addons/licenses/internal/sidebar/category_item.tscn")
+const Filter := preload("res://addons/licenses/internal/sidebar/filter.gd")
 const Warn := preload("res://addons/licenses/internal/utils/warn.gd")
 
 signal component_selected(component: Component)
@@ -16,7 +17,7 @@ signal component_added(component: Component)
 signal component_removed(component: Component)
 
 @export var _categories: OptionButton
-@export var _filter: LineEdit
+@export var _filter: Filter
 @export var _toolbar: Toolbar
 @export var _items: VBoxContainer
 
@@ -29,16 +30,15 @@ var _updating_categories: bool = false
 func _ready() -> void:
     self._li = LicensesInterface.get_interface()
     self._categories.item_selected.connect(self._on_category_selected)
-    self._filter.text_changed.connect(self._on_filter_changed)
+    self._filter.text_changed_debounced.connect(self._on_filter_changed)
     self._toolbar.add_component.connect(self._on_toolbar_add_component)
     self._toolbar.show_engine_components.connect(self._on_show_engine_components)
     self._toolbar.update_dependencies_requested.connect(self._on_update_dependencies_requested)
-    self._refresh_dependency_count()
-    self.reload()
 
 func reload(select_component: Component = null) -> void:
     if select_component != null:
         self._selected_component = select_component
+    self._refresh_dependency_count()
     var components: Array[Component] = self._get_all_components()
     self._populate_categories(components)
     self._rebuild_items(components)
@@ -46,10 +46,7 @@ func reload(select_component: Component = null) -> void:
 func select_component(component: Component) -> void:
     self._selected_component = component
     if component != null:
-        if self._filter.text != "":
-            self._filter.set_block_signals(true)
-            self._filter.text = ""
-            self._filter.set_block_signals(false)
+        self._filter.reset_text()
         for idx: int in range(self._categories.item_count):
             if str(self._categories.get_item_metadata(idx)) == "":
                 self._updating_categories = true
@@ -57,6 +54,9 @@ func select_component(component: Component) -> void:
                 self._updating_categories = false
                 break
     self.reload()
+
+func set_selected_component(component: Component) -> void:
+    self._selected_component = component
 
 func has_component(component: Component) -> bool:
     if component == null:
@@ -173,29 +173,43 @@ func _on_component_item_delete(component: Component) -> void:
 func _on_toolbar_add_component(component: Component) -> void:
     self.component_added.emit(component)
 
+func _set_readonly_components(new_components: Array[Component]) -> void:
+    var previous: Component = self._selected_component
+    var was_readonly: bool = previous != null && (previous.readonly || self._readonly_components.has(previous))
+    self._readonly_components = new_components
+    if !was_readonly:
+        return
+    var replacement: Component = null
+    if previous.id != "":
+        for candidate: Component in self._readonly_components:
+            if candidate.id == previous.id:
+                replacement = candidate
+                break
+    self._selected_component = replacement
+    if replacement != previous || replacement == null:
+        self.component_selected.emit(replacement)
+
 func _on_show_engine_components(show_: bool) -> void:
     self._show_engine_components = show_
     if show_:
-        self._readonly_components = Licenses.get_engine_components()
+        self._set_readonly_components(Licenses.get_engine_components())
     else:
-        self._readonly_components = []
-        if self._selected_component != null && self._selected_component.readonly:
-            self._selected_component = null
-            self.component_selected.emit(null)
+        self._set_readonly_components([])
     self._refresh_dependency_count()
-    self.reload()
+    self.reload(self._selected_component)
 
 func _on_update_dependencies_requested() -> void:
     if self._show_engine_components:
-        self._readonly_components = Licenses.get_engine_components()
+        self._set_readonly_components(Licenses.get_engine_components())
     else:
-        self._readonly_components = []
+        self._set_readonly_components([])
     self._refresh_dependency_count()
-    self.reload()
+    self.reload(self._selected_component)
 
 func _on_category_renamed(new_name: String, old_category: String) -> void:
     if new_name == old_category || self._li == null:
         return
+    # Engine components are readonly and intentionally keep their original category.
     var changed: bool = false
     for component: Component in self._li.components():
         if component.category == old_category:

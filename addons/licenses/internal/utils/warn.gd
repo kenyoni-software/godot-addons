@@ -1,4 +1,4 @@
-@tool
+#@tool
 extends TextureRect
 
 enum State {
@@ -13,6 +13,10 @@ class Warning:
 
     var state: State = State.NONE
     var description: String = ""
+
+    func _init(new_state: State = State.NONE, new_description: String = "") -> void:
+        self.state = new_state
+        self.description = new_description
 
 @export var state: State = State.NONE:
     set = set_state

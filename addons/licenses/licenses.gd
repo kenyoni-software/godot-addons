@@ -23,6 +23,73 @@ static func get_engine_component(name: String) -> Component:
             return _create_engine_component(info, license_info)
     return null
 
+static func get_engine_components() -> Array[Component]:
+    var engine_components: Array[Component] = []
+    var license_info: Dictionary = Engine.get_license_info()
+
+    for info: Dictionary in Engine.get_copyright_info():
+        engine_components.append(_create_engine_component(info, license_info))
+
+    engine_components.sort_custom(compare_components_ascending)
+    return engine_components
+
+## @deprecated: Use `get_engine_components()` instead.
+static func get_required_engine_components() -> Array[Component]:
+    return get_engine_components()
+
+static func save(components: Array[Component], file_path: String, indent: String = "") -> Error:
+    var raw: Array[Dictionary] = []
+    for component: Component in components:
+        raw.append(component.serialize())
+    var json: String = JSON.stringify({"components": raw}, indent)
+    var file: FileAccess = FileAccess.open(file_path, FileAccess.WRITE)
+    if file == null:
+        return FileAccess.get_open_error()
+    if !file.store_line(json):
+        return file.get_error()
+    file = null
+    return OK
+
+class LoadResult:
+    extends RefCounted
+
+    var components: Array[Component]
+    var err_msg: String = ""
+
+    func _init(components: Array[Component], err_msg: String = "") -> void:
+        self.components = components
+        self.err_msg = err_msg
+
+static func load(file_path: String) -> LoadResult:
+    if !FileAccess.file_exists(file_path):
+        return LoadResult.new([])
+
+    var file: FileAccess = FileAccess.open(file_path, FileAccess.READ)
+    if file == null:
+        return LoadResult.new([], "could not open file (%s): '%s'" % [String.num_int64(FileAccess.get_open_error()), file_path])
+    var parser: JSON = JSON.new()
+    var res: int = parser.parse(file.get_as_text())
+    file = null
+    if res != OK:
+        return LoadResult.new([], "'%s' could not parse: '%s'" % [file_path, parser.get_error_message()])
+    if !parser.data.has("components"):
+        return LoadResult.new([], "'%s' does not have a 'components' field" % file_path)
+
+    var components: Array[Component] = []
+    for raw: Dictionary in parser.data["components"]:
+        components.append(Component.new().deserialize(raw))
+    return LoadResult.new(components)
+
+static func set_license_data_filepath(path: String) -> void:
+    ProjectSettings.set_setting(CFG_KEY_DATA_FILE, path)
+    ProjectSettings.save()
+
+static func get_license_data_filepath() -> String:
+    # does not work due to https://github.com/godotengine/godot/issues/56598
+    if ProjectSettings.has_setting(CFG_KEY_DATA_FILE):
+        return ProjectSettings.get_setting(CFG_KEY_DATA_FILE)
+    return "res://licenses.json"
+
 static func _create_engine_component(info: Dictionary, license_info: Dictionary) -> Component:
     var component: Component = Component.new()
     component.readonly = true
@@ -95,69 +162,3 @@ static func _is_license_id_character(character: String) -> bool:
     if (code >= 48 && code <= 57) || (code >= 65 && code <= 90) || (code >= 97 && code <= 122):
         return true
     return character == "." || character == "-" || character == "+"
-
-static func get_engine_components() -> Array[Component]:
-    var engine_components: Array[Component] = []
-    var license_info: Dictionary = Engine.get_license_info()
-
-    for info: Dictionary in Engine.get_copyright_info():
-        engine_components.append(_create_engine_component(info, license_info))
-
-    engine_components.sort_custom(compare_components_ascending)
-    return engine_components
-
-## @deprecated: Use `get_engine_components()` instead.
-static func get_required_engine_components() -> Array[Component]:
-    return get_engine_components()
-
-static func save(components: Array[Component], file_path: String, indent: String = "") -> Error:
-    var raw: Array[Dictionary] = []
-    for component: Component in components:
-        raw.append(component.serialize())
-    var json: String = JSON.stringify({"components": raw}, indent)
-    var file: FileAccess = FileAccess.open(file_path, FileAccess.WRITE)
-    if file == null:
-        return FileAccess.get_open_error()
-    if !file.store_line(json):
-        return file.get_error()
-    file = null
-    return OK
-
-class LoadResult:
-    extends RefCounted
-
-    var components: Array[Component]
-    var err_msg: String = ""
-
-    func _init(components: Array[Component], err_msg: String = "") -> void:
-        self.components = components
-        self.err_msg = err_msg
-
-static func load(file_path: String) -> LoadResult:
-    if !FileAccess.file_exists(file_path):
-        return LoadResult.new([])
-
-    var file: FileAccess = FileAccess.open(file_path, FileAccess.READ)
-    if file == null:
-        return LoadResult.new([], "could not open file (%s): '%s'" % [String.num_int64(FileAccess.get_open_error()), file_path])
-    var parser: JSON = JSON.new()
-    var res: int = parser.parse(file.get_as_text())
-    file = null
-    if res != OK:
-        return LoadResult.new([], "'%s' could not parse: '%s'" % [file_path, parser.get_error_message()])
-    if !parser.data.has("components"):
-        return LoadResult.new([], "'%s' does not have a 'components' field" % file_path)
-
-    var components: Array[Component] = []
-    for raw: Dictionary in parser.data["components"]:
-        components.append(Component.new().deserialize(raw))
-    return LoadResult.new(components)
-
-static func set_license_data_filepath(path: String) -> void:
-    ProjectSettings.set_setting(CFG_KEY_DATA_FILE, path)
-
-static func get_license_data_filepath() -> String:
-    # does not work due to https://github.com/godotengine/godot/issues/56598
-    if ProjectSettings.has_setting(CFG_KEY_DATA_FILE):
-        return ProjectSettings.get_setting(CFG_KEY_DATA_FILE)
-    return "res://licenses.json"

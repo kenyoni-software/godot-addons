@@ -1,4 +1,4 @@
-@tool
+#@tool
 extends HBoxContainer
 
 const Warn := preload("res://addons/licenses/internal/utils/warn.gd")
@@ -27,14 +27,6 @@ func set_readonly(new_readonly: bool) -> void:
     if self._remove_button != null:
         self._remove_button.disabled = new_readonly
 
-func set_warning(new_warning: Warn.Warning) -> void:
-    if self._warn_icon != null:
-        self._warn_icon.set_warning(new_warning)
-
-func clear_warning() -> void:
-    if self._warn_icon != null:
-        self._warn_icon.clear_warning()
-
 func _ready() -> void:
     self._remove_button.icon = self.get_theme_icon(&"Remove", &"EditorIcons")
 
@@ -43,3 +35,11 @@ func _ready() -> void:
 
     self.text = self.text
     self.readonly = self.readonly
+
+func set_warning(new_warning: Warn.Warning) -> void:
+    if self._warn_icon != null:
+        self._warn_icon.set_warning(new_warning)
+
+func clear_warning() -> void:
+    if self._warn_icon != null:
+        self._warn_icon.clear_warning()

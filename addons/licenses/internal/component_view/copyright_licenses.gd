@@ -1,4 +1,4 @@
-@tool
+#@tool
 extends VBoxContainer
 
 const Component := preload("res://addons/licenses/component.gd")
@@ -61,11 +61,9 @@ func _add_copyright_item(copyright_text: String) -> void:
     self._update_copyright_warning(item, copyright_text)
 
 func _update_copyright_warning(item: LineEditItem, copyright_text: String) -> void:
-    if copyright_text == "":
-        var warning: Warn.Warning = Warn.Warning.new()
-        warning.state = Warn.State.WARNING
-        warning.description = "copyright is empty"
-        item.set_warning(warning)
+    var description: String = Component._get_copyright_warning(copyright_text)
+    if description != "":
+        item.set_warning(Warn.Warning.new(Warn.State.WARNING, description))
     else:
         item.set_warning(null)
 

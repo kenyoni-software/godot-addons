@@ -1,4 +1,4 @@
-@tool
+#@tool
 extends GridContainer
 
 const Component := preload("res://addons/licenses/component.gd")
@@ -83,7 +83,7 @@ func refresh() -> void:
     self._update_warnings()
 
 func _update_website_button() -> void:
-    if self._component != null && self._component.web != "":
+    if self._component != null && self._component.web != "" && Component._is_allowed_website_url(self._component.web):
         self._open_website_button.disabled = false
     else:
         self._open_website_button.disabled = true
@@ -100,17 +100,19 @@ func _update_warnings() -> void:
         return
 
     self._identifier_key.clear_warning()
-    if self._component.name == "":
-        var warning: Warn.Warning = Warn.Warning.new()
-        warning.state = Warn.State.WARNING
-        warning.description = "no name"
-        self._name_key.set_warning(warning)
+    var name_warning: String = Component._get_name_warning(self._component.name)
+    if name_warning != "":
+        self._name_key.set_warning(Warn.Warning.new(Warn.State.WARNING, name_warning))
     else:
         self._name_key.clear_warning()
     self._category_key.clear_warning()
     self._version_key.clear_warning()
     self._contact_key.clear_warning()
-    self._website_key.clear_warning()
+    var website_warning: String = Component._get_website_warning(self._component.web)
+    if website_warning != "":
+        self._website_key.set_warning(Warn.Warning.new(Warn.State.WARNING, website_warning))
+    else:
+        self._website_key.clear_warning()
     self._description_key.clear_warning()
 
 func _on_line_edit_changed(new_text: String, field: StringName) -> void:
@@ -128,5 +130,10 @@ func _on_description_changed() -> void:
     self.component_edited.emit(self._component)
 
 func _on_open_website_pressed() -> void:
-    if self._component != null && self._component.web != "":
-        OS.shell_open(self._component.web)
+    if self._component == null || self._component.web == "":
+        return
+    var url: String = self._component.web.strip_edges()
+    if !Component._is_allowed_website_url(url):
+        push_warning("Refusing to open unsupported website URL: " + url)
+        return
+    OS.shell_open(url)

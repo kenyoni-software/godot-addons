@@ -1,4 +1,4 @@
-@tool
+#@tool
 extends HBoxContainer
 
 signal category_renamed(category_name: String)

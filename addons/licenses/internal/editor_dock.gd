@@ -1,4 +1,4 @@
-@tool
+#@tool
 extends EditorDock
 
 const Component := preload("res://addons/licenses/component.gd")
@@ -13,3 +13,8 @@ func _init() -> void:
 
 func show_component(comp: Component) -> void:
     self._license_manager.show_component(comp)
+
+func flush_pending_save() -> bool:
+    if self._license_manager == null:
+        return true
+    return self._license_manager.flush_pending_save()

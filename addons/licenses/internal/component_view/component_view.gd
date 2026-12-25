@@ -1,4 +1,4 @@
-@tool
+#@tool
 extends VBoxContainer
 
 const Header := preload("res://addons/licenses/internal/component_view/header.gd")
@@ -19,13 +19,6 @@ var _component: Component:
     set = set_component,
     get = get_component
 
-func _ready() -> void:
-    self._header.duplicate.connect(self._on_duplicate)
-    self._metadata.component_edited.connect(self._on_child_edited)
-    self._resource_paths.component_edited.connect(self._on_child_edited)
-    self._copyright_licenses.component_edited.connect(self._on_child_edited)
-    self.refresh()
-
 func set_component(new_component: Component) -> void:
     _component = new_component
     self.refresh()
@@ -33,10 +26,17 @@ func set_component(new_component: Component) -> void:
 func get_component() -> Component:
     return _component
 
+func _ready() -> void:
+    self._header.duplicate.connect(self._on_duplicate)
+    self._metadata.component_edited.connect(self._on_child_edited)
+    self._resource_paths.component_edited.connect(self._on_child_edited)
+    self._copyright_licenses.component_edited.connect(self._on_child_edited)
+    self.refresh()
+
 func refresh() -> void:
-    self._metadata._component = self._component
-    self._resource_paths._component = self._component
-    self._copyright_licenses._component = self._component
+    self._metadata.set_component(self._component)
+    self._resource_paths.set_component(self._component)
+    self._copyright_licenses.set_component(self._component)
     self.refresh_header()
     self._metadata.refresh()
     self._resource_paths.refresh()

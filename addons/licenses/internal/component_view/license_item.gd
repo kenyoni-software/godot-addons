@@ -1,4 +1,4 @@
-@tool
+#@tool
 extends VBoxContainer
 
 const Component := preload("res://addons/licenses/component.gd")
@@ -67,7 +67,7 @@ func _refresh() -> void:
         self._name_edit.text = self.license.name
         self._identifier_edit.text = self.license.identifier
         self._web_edit.text = self.license.web
-        self._file_edit.text = self.license.file
+        self._file_edit.text = ResourceUID.ensure_path(self.license.file).simplify_path()
         self._text_edit.text = self.license.text
     else:
         self._name_edit.text = ""
@@ -84,17 +84,11 @@ func _update_warnings() -> void:
     if self.license == null:
         self._warn_icon.clear_warning()
         return
-    var descriptions: PackedStringArray = []
-    if self.license.name == "":
-        descriptions.append("license name is empty")
-    if self.license.file != "" && !FileAccess.file_exists(self.license.file):
-        descriptions.append("license file does not exist")
-    if descriptions.is_empty():
+    var warnings: PackedStringArray = self.license.get_warnings()
+    if warnings.is_empty():
         self._warn_icon.clear_warning()
     else:
-        var warning: Warn.Warning = Warn.Warning.new()
-        warning.state = Warn.State.WARNING
-        warning.description = "\n".join(descriptions)
+        var warning: Warn.Warning = Warn.Warning.new(Warn.State.WARNING, "\n".join(warnings))
         self._warn_icon.set_warning(warning)
 
 func _notify_changed() -> void:
@@ -140,16 +134,26 @@ func _on_browse_pressed() -> void:
     if dialog == null:
         return
     self.add_child(dialog)
+    dialog.dialog_hide_on_ok = true
     dialog.access = EditorFileDialog.ACCESS_RESOURCES
     dialog.file_mode = EditorFileDialog.FILE_MODE_OPEN_FILE
+    dialog.confirmed.connect(dialog.queue_free)
+    dialog.canceled.connect(dialog.queue_free)
     dialog.close_requested.connect(dialog.queue_free)
-    dialog.file_selected.connect(self._on_file_selected)
+    dialog.file_selected.connect(func(path: String) -> void:
+        self._on_file_selected(path)
+        dialog.queue_free()
+    )
+    var current_file: String = ResourceUID.ensure_path(self.license.file).simplify_path()
+    if current_file != "":
+        dialog.current_path = current_file
     dialog.popup_centered_ratio(0.4)
 
 func _on_file_selected(path: String) -> void:
     if self.license == null || self.readonly:
         return
-    self.license.file = path
-    self._file_edit.text = path
+    var resolved_path: String = ResourceUID.ensure_path(path).simplify_path()
+    self.license.file = resolved_path
+    self._file_edit.text = resolved_path
     self._update_warnings()
     self.changed.emit()

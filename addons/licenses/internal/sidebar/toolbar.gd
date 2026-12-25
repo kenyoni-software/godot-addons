@@ -1,9 +1,33 @@
-@tool
+#@tool
 extends HBoxContainer
 
 const Component := preload("res://addons/licenses/component.gd")
 const Licenses := preload("res://addons/licenses/licenses.gd")
 const LicensesInterface := preload("res://addons/licenses/internal/plugin/licenses_interface.gd")
+
+const KNOWN_LICENSE_IDENTIFIERS: Dictionary = {
+    "agpl-3.0": "AGPL-3.0",
+    "apache-2.0": "Apache-2.0",
+    "artistic-2.0": "Artistic-2.0",
+    "bsd-2-clause": "BSD-2-Clause",
+    "bsd-3-clause": "BSD-3-Clause",
+    "bsl-1.0": "BSL-1.0",
+    "cc0-1.0": "CC0-1.0",
+    "epl-2.0": "EPL-2.0",
+    "gpl-2.0": "GPL-2.0",
+    "gpl-2.0-only": "GPL-2.0-only",
+    "gpl-2.0-or-later": "GPL-2.0-or-later",
+    "gpl-3.0": "GPL-3.0",
+    "gpl-3.0-only": "GPL-3.0-only",
+    "gpl-3.0-or-later": "GPL-3.0-or-later",
+    "isc": "ISC",
+    "lgpl-2.1": "LGPL-2.1",
+    "lgpl-3.0": "LGPL-3.0",
+    "mit": "MIT",
+    "mpl-2.0": "MPL-2.0",
+    "unlicense": "Unlicense",
+    "zlib": "Zlib",
+}
 
 signal add_component(component: Component)
 signal show_engine_components(show: bool)
@@ -73,10 +97,11 @@ func _ready() -> void:
 
 # get plugin config as dictionary
 func _get_plugin_config(path: String) -> Dictionary:
+    var resolved_path: String = ResourceUID.ensure_path(path).simplify_path()
     var config: ConfigFile = ConfigFile.new()
-    var err: int = config.load(path)
+    var err: int = config.load(resolved_path)
     if err != OK:
-        push_warning("Could not load " + path)
+        push_warning("Could not load " + resolved_path)
         return {}
 
     var cfg_data: Dictionary = {}
@@ -90,9 +115,12 @@ func _get_plugin_config(path: String) -> Dictionary:
 func _create_engine_menu_items() -> void:
     self._add_engine_menu.clear(true)
     for info: Dictionary in Engine.get_copyright_info():
+        var info_name: String = str(info.get("name", ""))
+        if info_name == "":
+            continue
         var idx: int = self._add_engine_menu.item_count
-        self._add_engine_menu.add_item(info["name"] as String)
-        self._add_engine_menu.set_item_metadata(idx, info["name"])
+        self._add_engine_menu.add_item(info_name)
+        self._add_engine_menu.set_item_metadata(idx, info_name)
 
     # set max size to ~10 items
     var min_size: Vector2 = self._add_engine_menu.get_contents_minimum_size()
@@ -116,11 +144,16 @@ func _create_plugin_menu_items() -> void:
     var plugins: Array[_PluginItem] = []
     for path: String in self._get_plugin_paths("res://addons/"):
         var cfg: Dictionary = self._get_plugin_config(path)
-        var plugin_name: String = cfg.get("plugin", {}).get("name", "")
-        if plugin_name == "":
+        var plugin_section: Variant = cfg.get("plugin", {})
+        if typeof(plugin_section) != TYPE_DICTIONARY:
+            push_warning("Addon at " + path + " has no plugin section, skipping...")
+            continue
+        var plugin_data: Dictionary = plugin_section
+        var plugin_name: String = str(plugin_data.get("name", ""))
+        if plugin_name.strip_edges() == "":
             push_warning("Addon at " + path + " has no name, skipping...")
             continue
-        plugins.append(_PluginItem.new(plugin_name, path))
+        plugins.append(_PluginItem.new(plugin_name, ResourceUID.ensure_path(path).simplify_path()))
 
     plugins.sort_custom(func(lhs: _PluginItem, rhs: _PluginItem) -> bool:
         return lhs.name.nocasecmp_to(rhs.name) == -1
@@ -143,13 +176,18 @@ func _get_plugin_paths(path: String) -> PackedStringArray:
         var plugin_path: String = path.path_join(dir)
         var cfg_path: String = plugin_path.path_join("plugin.cfg")
         if FileAccess.file_exists(cfg_path):
-            plugins.append(cfg_path)
-        plugins.append_array(self._get_plugin_paths(path.path_join(dir)))
+            plugins.append(ResourceUID.ensure_path(cfg_path).simplify_path())
+        plugins.append_array(self._get_plugin_paths(plugin_path))
     return plugins
 
 # add license entry based on engine entry
 func _on_engine_add_id_pressed(id: int) -> void:
-    var component: Component = Licenses.get_engine_component(self._add_engine_menu.get_item_metadata(id))
+    if id < 0 || id >= self._add_engine_menu.item_count:
+        return
+    var engine_name: Variant = self._add_engine_menu.get_item_metadata(id)
+    if engine_name == null:
+        return
+    var component: Component = Licenses.get_engine_component(str(engine_name))
     if component == null:
         return
     component.readonly = false
@@ -157,17 +195,38 @@ func _on_engine_add_id_pressed(id: int) -> void:
 
 # add component entry based on plugin cfg
 func _on_plugin_add_id_pressed(id: int) -> void:
-    var cfg: Dictionary = self._get_plugin_config(self._add_plugin_menu.get_item_metadata(id))
+    if id < 0 || id >= self._add_plugin_menu.item_count:
+        return
+    var cfg_path_value: Variant = self._add_plugin_menu.get_item_metadata(id)
+    if cfg_path_value == null:
+        return
+    var cfg_path: String = ResourceUID.ensure_path(str(cfg_path_value)).simplify_path()
+    var cfg: Dictionary = self._get_plugin_config(cfg_path)
+    var plugin_section: Variant = cfg.get("plugin", {})
+    if typeof(plugin_section) != TYPE_DICTIONARY:
+        push_warning("Addon at " + cfg_path + " has no plugin section, skipping...")
+        return
+    var plugin_data: Dictionary = plugin_section
+    var plugin_name: String = str(plugin_data.get("name", ""))
+    if plugin_name.strip_edges() == "":
+        push_warning("Addon at " + cfg_path + " has no name, skipping...")
+        return
     var component: Component = Component.new()
-    component.name = cfg["plugin"]["name"]
-    component.description = cfg["plugin"].get("description", "")
-    component.copyright.append(cfg["plugin"].get("author", ""))
-    component.version = cfg["plugin"].get("version", "")
-    if cfg["plugin"].has("license"):
+    component.name = plugin_name
+    component.description = str(plugin_data.get("description", ""))
+    var author: String = str(plugin_data.get("author", ""))
+    if author.strip_edges() != "":
+        component.copyright.append(author)
+    component.version = str(plugin_data.get("version", ""))
+    var license_value: String = str(plugin_data.get("license", ""))
+    if license_value.strip_edges() != "":
         var license: Component.License = Component.License.new()
-        license.name = cfg["plugin"]["license"]
+        license.name = license_value
+        var known_identifier: String = str(KNOWN_LICENSE_IDENTIFIERS.get(license_value.strip_edges().to_lower(), ""))
+        if known_identifier != "":
+            license.identifier = known_identifier
         component.licenses.append(license)
-    component.paths.append(self._add_plugin_menu.get_item_metadata(id).get_base_dir())
+    component.paths.append(ResourceUID.ensure_path(cfg_path.get_base_dir()).simplify_path())
     self.add_component.emit(component)
 
 func _on_menu_id_pressed(id: int) -> void:

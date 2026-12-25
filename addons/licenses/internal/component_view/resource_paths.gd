@@ -1,4 +1,4 @@
-@tool
+#@tool
 extends VBoxContainer
 
 const Component := preload("res://addons/licenses/component.gd")
@@ -43,19 +43,14 @@ func _add_item(path: String) -> void:
     new_item.path_changed.connect(self._on_path_changed.bind(new_item))
     new_item.remove.connect(self._on_remove.bind(new_item))
     self._items.add_child(new_item)
-    new_item.text = path
+    new_item.text = ResourceUID.ensure_path(path).simplify_path()
     new_item.readonly = self._component.readonly
     self._update_item_warning(new_item, path)
 
 func _update_item_warning(item: ResourcePathItem, path: String) -> void:
-    if path == "" || (!FileAccess.file_exists(path) && !DirAccess.dir_exists_absolute(path)):
-        var warning: Warn.Warning = Warn.Warning.new()
-        warning.state = Warn.State.WARNING
-        if path == "":
-            warning.description = "path is empty"
-        else:
-            warning.description = "path does not exist"
-        item.set_warning(warning)
+    var description: String = Component._get_path_warning(path)
+    if description != "":
+        item.set_warning(Warn.Warning.new(Warn.State.WARNING, description))
     else:
         item.set_warning(null)
 

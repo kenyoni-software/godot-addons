@@ -1,5 +1,7 @@
 extends RefCounted
 
+const PathUtils := preload("res://addons/licenses/internal/path_utils.gd")
+
 ## used to mark readonly components, like auto generated components
 ## not serialized
 var readonly: bool = false
@@ -30,19 +32,34 @@ class License:
             }
         ]
 
-    ## Either returns the license text or loads the text from file or a message that the text could not be loaded.
+    ## Either returns the license text or loads the text from a project file or a message that the text could not be loaded.
     func get_license_text() -> String:
         if self.text != "":
             return self.text
         if self.file == "":
             return "License text not available."
 
-        var file: FileAccess = FileAccess.open(self.file, FileAccess.READ)
+        var resolved_file: String = PathUtils.resolve_res_path(self.file)
+        if resolved_file == "":
+            return "License text not available."
+        var file: FileAccess = FileAccess.open(resolved_file, FileAccess.READ)
         if file == null:
             return "License text not available. (Could not load file '%s')" % self.file
         var text: String = file.get_as_text()
         file = null
         return text
+
+    func get_warnings() -> PackedStringArray:
+        var res: PackedStringArray = []
+        if self.name == "":
+            res.append("name is empty")
+        if self.file != "":
+            var resolved_file: String = PathUtils.resolve_res_path(self.file)
+            if resolved_file != "" && !FileAccess.file_exists(resolved_file):
+                res.append("file '%s' does not exist" % self.file)
+        if self.text == "" && self.file == "":
+            res.append("has no text or file")
+        return res
 
     func serialize() -> Dictionary:
         return {
@@ -120,31 +137,33 @@ func _get_property_list() -> Array[Dictionary]:
 
 func get_warnings() -> PackedStringArray:
     var res: PackedStringArray = []
-    if self.name == "":
-        res.append("no name")
+    var name_warning: String = _get_name_warning(self.name)
+    if name_warning != "":
+        res.append(name_warning)
+    var website_warning: String = _get_website_warning(self.web)
+    if website_warning != "":
+        res.append(website_warning)
     if self.licenses.is_empty():
         res.append("no license")
     for idx: int in range(self.licenses.size()):
         var license: License = self.licenses[idx]
-        if license.name == "":
-            res.append("license [%d] name is empty" % idx)
-        if license.file != "" && !FileAccess.file_exists(license.file):
-            res.append("license [%d] file '%s' does not exist" % [idx, license.file])
-        if license.text == "" && license.file == "":
-            res.append("license [%d] has no text or file" % idx)
+        for license_warning: String in license.get_warnings():
+            res.append("license [%d] %s" % [idx, license_warning])
     if self.copyright.is_empty():
         res.append("no copyright")
     for idx: int in range(self.copyright.size()):
-        if self.copyright[idx] == "":
+        var copyright_warning: String = _get_copyright_warning(self.copyright[idx])
+        if copyright_warning != "":
             res.append("copyright [%d] is empty" % idx)
     for idx: int in range(self.paths.size()):
         var path: String = self.paths[idx]
+        var path_warning: String = _get_path_warning(path)
+        if path_warning == "":
+            continue
         if path == "":
             res.append("paths [%d] is empty" % idx)
-            continue
-        if FileAccess.file_exists(path) || DirAccess.dir_exists_absolute(path):
-            continue
-        res.append("paths [%d] '%s' does not exist" % [idx, path])
+        else:
+            res.append("paths [%d] '%s' does not exist" % [idx, path])
     return res
 
 func serialize() -> Dictionary:
@@ -199,6 +218,35 @@ func duplicate():
         dup.licenses.append(license.duplicate())
 
     return dup
+
+static func _get_name_warning(component_name: String) -> String:
+    if component_name == "":
+        return "no name"
+    return ""
+
+static func _get_website_warning(website: String) -> String:
+    if website != "" && !_is_allowed_website_url(website):
+        return "website URL must start with http://, https:// or mailto:"
+    return ""
+
+static func _is_allowed_website_url(url: String) -> bool:
+    var trimmed: String = url.strip_edges().to_lower()
+    return trimmed.begins_with("http://") || trimmed.begins_with("https://") || trimmed.begins_with("mailto:")
+
+static func _get_copyright_warning(copyright_text: String) -> String:
+    if copyright_text == "":
+        return "copyright is empty"
+    return ""
+
+static func _get_path_warning(path: String) -> String:
+    if path == "":
+        return "path is empty"
+    var resolved_path: String = PathUtils.resolve_res_path(path)
+    if resolved_path == "":
+        return ""
+    if FileAccess.file_exists(resolved_path) || DirAccess.dir_exists_absolute(resolved_path):
+        return ""
+    return "path does not exist"
 
 static func _get_string(data: Dictionary, key: String) -> String:
     var value: Variant = data.get(key, "")

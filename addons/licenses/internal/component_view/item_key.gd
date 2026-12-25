@@ -1,4 +1,4 @@
-@tool
+#@tool
 extends HBoxContainer
 
 const Warn := preload("res://addons/licenses/internal/utils/warn.gd")

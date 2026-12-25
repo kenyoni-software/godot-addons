@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bvl8qqxedljvs" path="res://addons/licenses/internal/sidebar/sidebar.gd" id="1_gkwot"]
 [ext_resource type="PackedScene" uid="uid://cmf7scgpbg7j8" path="res://addons/licenses/internal/sidebar/toolbar.tscn" id="2_yyfgo"]
+[ext_resource type="Script" uid="uid://cqt6uxj05vxo0" path="res://addons/licenses/internal/sidebar/filter.gd" id="3_a7vrx"]
 
 [node name="sidebar" type="MarginContainer" unique_id=846319495 node_paths=PackedStringArray("_categories", "_filter", "_toolbar", "_items")]
 anchors_preset = 15
@@ -23,6 +24,7 @@ layout_mode = 2
 
 [node name="filter" type="LineEdit" parent="v_box_container" unique_id=1332013647]
 layout_mode = 2
+script = ExtResource("3_a7vrx")
 
 [node name="categories" type="OptionButton" parent="v_box_container" unique_id=189219497]
 layout_mode = 2
