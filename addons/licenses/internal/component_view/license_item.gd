@@ -40,7 +40,7 @@ func set_readonly(new_readonly: bool) -> void:
     if self._file_edit != null:
         self._file_edit.editable = !new_readonly
     if self._text_edit != null:
-        self._text_edit.editable = !new_readonly
+        self._update_text_edit_state()
     if self._browse_button != null:
         self._browse_button.disabled = new_readonly
     if self._remove_button != null:
@@ -76,7 +76,14 @@ func _refresh() -> void:
         self._file_edit.text = ""
         self._text_edit.text = ""
     self._updating = false
+    self._update_text_edit_state()
     self._update_warnings()
+
+func _update_text_edit_state() -> void:
+    if self._text_edit == null:
+        return
+    var has_file: bool = self.license != null && self.license.file != ""
+    self._text_edit.editable = !self.readonly && !has_file
 
 func _update_warnings() -> void:
     if self._warn_icon == null:
@@ -119,6 +126,7 @@ func _on_file_changed(new_text: String) -> void:
     if self._updating || self.license == null || self.readonly:
         return
     self.license.file = new_text
+    self._update_text_edit_state()
     self._notify_changed()
 
 func _on_text_changed() -> void:
@@ -155,5 +163,6 @@ func _on_file_selected(path: String) -> void:
     var resolved_path: String = ResourceUID.ensure_path(path).simplify_path()
     self.license.file = resolved_path
     self._file_edit.text = resolved_path
+    self._update_text_edit_state()
     self._update_warnings()
     self.changed.emit()

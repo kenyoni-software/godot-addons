@@ -8,6 +8,40 @@ const PathUtils := preload("res://addons/licenses/internal/path_utils.gd")
 signal components_changed()
 signal cfg_path_changed(new_path: String)
 
+const KNOWN_LICENSE_IDENTIFIERS: Dictionary = {
+    "agpl-3.0": "AGPL-3.0",
+    "apache-2.0": "Apache-2.0",
+    "artistic-2.0": "Artistic-2.0",
+    "bsd-2-clause": "BSD-2-Clause",
+    "bsd-3-clause": "BSD-3-Clause",
+    "bsl-1.0": "BSL-1.0",
+    "cc0-1.0": "CC0-1.0",
+    "epl-2.0": "EPL-2.0",
+    "gpl-2.0": "GPL-2.0",
+    "gpl-2.0-only": "GPL-2.0-only",
+    "gpl-2.0-or-later": "GPL-2.0-or-later",
+    "gpl-3.0": "GPL-3.0",
+    "gpl-3.0-only": "GPL-3.0-only",
+    "gpl-3.0-or-later": "GPL-3.0-or-later",
+    "isc": "ISC",
+    "lgpl-2.1": "LGPL-2.1",
+    "lgpl-3.0": "LGPL-3.0",
+    "mit": "MIT",
+    "mpl-2.0": "MPL-2.0",
+    "unlicense": "Unlicense",
+    "zlib": "Zlib",
+}
+
+class AddonInfo:
+    extends RefCounted
+
+    var name: String
+    var cfg_path: String
+
+    func _init(name_: String = "", cfg_path_: String = "") -> void:
+        self.name = name_
+        self.cfg_path = cfg_path_
+
 var _editor_dock: EditorDockScript
 
 var _components: Array[Component] = []
@@ -89,6 +123,111 @@ func get_components_in_path(path: String) -> Array[Component]:
                 res.append(comp)
                 break
     return res
+
+func rename_category(old_category: String, new_name: String) -> bool:
+    if new_name == old_category:
+        return false
+    var changed: bool = false
+    for comp: Component in self._components:
+        if comp.category == old_category:
+            comp.category = new_name
+            changed = true
+    if changed:
+        self.sort_custom(Licenses.compare_components_ascending)
+        self.emit_components_changed()
+    return changed
+
+## Scans recursively for addon plugin.cfg files.
+func get_addon_paths(path: String = "res://addons/") -> PackedStringArray:
+    var plugin_paths: PackedStringArray = []
+    for dir: String in DirAccess.get_directories_at(path):
+        var plugin_path: String = path.path_join(dir)
+        var cfg_path: String = plugin_path.path_join("plugin.cfg")
+        if FileAccess.file_exists(cfg_path):
+            plugin_paths.append(ResourceUID.ensure_path(cfg_path).simplify_path())
+        plugin_paths.append_array(self.get_addon_paths(plugin_path))
+    return plugin_paths
+
+func get_addons(path: String = "res://addons/") -> Array[AddonInfo]:
+    var addons: Array[AddonInfo] = []
+    for cfg_path: String in self.get_addon_paths(path):
+        var cfg: Dictionary = self.get_addon_config(cfg_path)
+        if !cfg.has("plugin") || typeof(cfg["plugin"]) != TYPE_DICTIONARY:
+            push_warning("Addon at " + cfg_path + " has no plugin section, skipping...")
+            continue
+        var plugin_data: Dictionary = cfg["plugin"]
+        var plugin_name: String = str(plugin_data.get("name", ""))
+        if plugin_name.strip_edges() == "":
+            push_warning("Addon at " + cfg_path + " has no name, skipping...")
+            continue
+        addons.append(AddonInfo.new(plugin_name, cfg_path))
+    addons.sort_custom(func(lhs: AddonInfo, rhs: AddonInfo) -> bool:
+        return lhs.name.nocasecmp_to(rhs.name) == -1
+    )
+    return addons
+
+func get_addon_config(path: String) -> Dictionary:
+    var resolved_path: String = ResourceUID.ensure_path(path).simplify_path()
+    var config: ConfigFile = ConfigFile.new()
+    var err: int = config.load(resolved_path)
+    if err != OK:
+        push_warning("Could not load " + resolved_path)
+        return {}
+
+    var cfg_data: Dictionary = {}
+    for section: String in config.get_sections():
+        var section_data: Dictionary = {}
+        for key: String in config.get_section_keys(section):
+            section_data[key] = config.get_value(section, key)
+        cfg_data[section] = section_data
+    return cfg_data
+
+func create_component_from_addon(cfg_path: String) -> Component:
+    var resolved_cfg_path: String = ResourceUID.ensure_path(cfg_path).simplify_path()
+    var cfg: Dictionary = self.get_addon_config(resolved_cfg_path)
+    if !cfg.has("plugin") || typeof(cfg["plugin"]) != TYPE_DICTIONARY:
+        push_warning("Addon at " + resolved_cfg_path + " has no plugin section, skipping...")
+        return null
+    var plugin_data: Dictionary = cfg["plugin"]
+    var plugin_name: String = str(plugin_data.get("name", ""))
+    if plugin_name.strip_edges() == "":
+        push_warning("Addon at " + resolved_cfg_path + " has no name, skipping...")
+        return null
+    var component: Component = Component.new()
+    component.name = plugin_name
+    component.description = str(plugin_data.get("description", ""))
+    var author: String = str(plugin_data.get("author", ""))
+    if author.strip_edges() != "":
+        component.copyright.append(author)
+    component.version = str(plugin_data.get("version", ""))
+    var license_value: String = str(plugin_data.get("license", ""))
+    if license_value.strip_edges() != "":
+        var license: Component.License = Component.License.new()
+        license.name = license_value
+        var known_identifier: String = str(KNOWN_LICENSE_IDENTIFIERS.get(license_value.strip_edges().to_lower(), ""))
+        if known_identifier != "":
+            license.identifier = known_identifier
+        component.licenses.append(license)
+    component.paths.append(ResourceUID.ensure_path(resolved_cfg_path.get_base_dir()).simplify_path())
+    return component
+
+func get_engine_component_names() -> PackedStringArray:
+    var names: PackedStringArray = []
+    for info: Dictionary in Engine.get_copyright_info():
+        var info_name: String = str(info.get("name", ""))
+        if info_name != "":
+            names.append(info_name)
+    return names
+
+func get_engine_components() -> Array[Component]:
+    return Licenses.get_engine_components()
+
+func create_component_from_engine(engine_name: String) -> Component:
+    var component: Component = Licenses.get_engine_component(engine_name)
+    if component == null:
+        return null
+    component.readonly = false
+    return component
 
 static func create_interface() -> Node:
     var tree: SceneTree = Engine.get_main_loop() as SceneTree
