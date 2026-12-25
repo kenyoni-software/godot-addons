@@ -1,4 +1,4 @@
-#@tool
+@tool
 extends TextureRect
 
 enum State {

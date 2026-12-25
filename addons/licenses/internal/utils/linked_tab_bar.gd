@@ -1,4 +1,4 @@
-#@tool
+@tool
 extends TabBar
 
 @export var tab_container: TabContainer:

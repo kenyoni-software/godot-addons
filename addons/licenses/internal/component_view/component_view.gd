@@ -1,4 +1,4 @@
-#@tool
+@tool
 extends VBoxContainer
 
 const Header := preload("res://addons/licenses/internal/component_view/header.gd")

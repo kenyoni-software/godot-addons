@@ -1,4 +1,4 @@
-#@tool
+@tool
 extends GridContainer
 
 const Component := preload("res://addons/licenses/component.gd")

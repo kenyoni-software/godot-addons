@@ -1,4 +1,4 @@
-#@tool
+@tool
 extends EditorPlugin
 
 const Licenses := preload("res://addons/licenses/licenses.gd")
@@ -35,10 +35,10 @@ func _enter_tree() -> void:
         if save_err != OK:
             push_error("Licenses: failed to save project settings: " + error_string(save_err))
 
-    var interface: Node = LicensesInterface.create_interface()
+    var interface: LicensesInterface = LicensesInterface.create_interface()
     if interface == null:
         push_error("Licenses: failed to create LicensesInterface")
-        ProjectSettings.set_plugin_enabled("licenses", false)
+        EditorInterface.set_plugin_enabled("licenses", false)
         return
     interface.load_licenses(get_resolved_catalog_path())
     self._file_watcher = FileSystemWatcher.new(interface)

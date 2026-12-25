@@ -1,4 +1,4 @@
-#@tool
+@tool
 extends "res://addons/licenses/internal/component_view/line_edit_item.gd"
 
 signal path_changed(new_text: String)

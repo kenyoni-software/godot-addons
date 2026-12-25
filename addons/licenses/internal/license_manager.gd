@@ -1,4 +1,4 @@
-#@tool
+@tool
 extends MarginContainer
 
 const Licenses := preload("res://addons/licenses/licenses.gd")

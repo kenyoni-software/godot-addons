@@ -1,4 +1,4 @@
-#@tool
+@tool
 extends VBoxContainer
 
 const Component := preload("res://addons/licenses/component.gd")
