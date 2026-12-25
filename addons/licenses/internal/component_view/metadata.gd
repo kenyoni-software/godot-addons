@@ -32,7 +32,6 @@ func set_component(new_component: Component) -> void:
 
 func _ready() -> void:
     self._open_website_button.icon = self.get_theme_icon(&"ExternalLink", &"EditorIcons")
-    self._open_website_button.tooltip_text = "Open website"
     self._open_website_button.pressed.connect(self._on_open_website_pressed)
 
     self._identifier_edit.text_changed.connect(self._on_line_edit_changed.bind(&"id"))

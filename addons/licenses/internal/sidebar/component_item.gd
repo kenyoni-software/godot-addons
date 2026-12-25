@@ -54,7 +54,6 @@ func _ready() -> void:
 
 func _setup_ui() -> void:
     self._delete_button.icon = self.get_theme_icon(&"Remove", &"EditorIcons")
-    self._delete_button.tooltip_text = "Delete component"
 
 func _on_gui_input(event: InputEvent) -> void:
     if event is InputEventMouseButton:

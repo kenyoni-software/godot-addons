@@ -68,7 +68,7 @@ func _update_tooltip() -> void:
 func _ready() -> void:
     self._menu_button.icon = self.get_theme_icon(&"GuiTabMenuHl", &"EditorIcons")
     var menu: PopupMenu = self._menu_button.get_popup()
-    menu.add_icon_item(self.get_theme_icon(&"FolderBrowse", &"EditorIcons"), "Load another License catalog", MenuOptions.LOAD_LICENSE_CATALOG)
+    menu.add_icon_item(self.get_theme_icon(&"FolderBrowse", &"EditorIcons"), "Load another license catalog", MenuOptions.LOAD_LICENSE_CATALOG)
     menu.add_item("Use as the project catalog", MenuOptions.USE_AS_PROJECT_CATALOG)
     menu.id_pressed.connect(self._on_menu_id_pressed)
 

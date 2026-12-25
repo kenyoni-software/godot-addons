@@ -12,13 +12,11 @@ _menu_button = NodePath("menu")
 [node name="dependencies" type="Label" parent="." unique_id=481272346]
 layout_mode = 2
 size_flags_horizontal = 4
-tooltip_text = "Number of built-in engine dependencies"
 text = "Dependencies"
 
 [node name="dep_count" type="Label" parent="." unique_id=1854942350]
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "Number of built-in engine dependencies"
 text = "0"
 
 [node name="add_menu" type="MenuButton" parent="." unique_id=1216546328]

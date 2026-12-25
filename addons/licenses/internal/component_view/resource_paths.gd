@@ -20,7 +20,6 @@ func set_component(new_component: Component) -> void:
 
 func _ready() -> void:
     self._add_button.icon = self.get_theme_icon(&"Add", &"EditorIcons")
-    self._add_button.tooltip_text = "Add resource path"
     self._add_button.pressed.connect(self._on_add_pressed)
 
 func refresh() -> void:
@@ -55,7 +54,7 @@ func _update_item_warning(item: ResourcePathItem, path: String) -> void:
         if path == "":
             warning.description = "path is empty"
         else:
-            warning.description = "path '" + path + "' does not exist"
+            warning.description = "path does not exist"
         item.set_warning(warning)
     else:
         item.set_warning(null)

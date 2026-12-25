@@ -34,6 +34,7 @@ hide_if_none = true
 
 [node name="remove" type="Button" parent="header" unique_id=1843925105]
 layout_mode = 2
+tooltip_text = "Remove license"
 
 [node name="web" type="LineEdit" parent="." unique_id=1843925106]
 layout_mode = 2
@@ -49,10 +50,11 @@ placeholder_text = "License file"
 
 [node name="browse" type="Button" parent="file_container" unique_id=1843925109]
 layout_mode = 2
+tooltip_text = "Select license file"
 
 [node name="text" type="TextEdit" parent="." unique_id=1843925110]
 custom_minimum_size = Vector2(0, 100)
 custom_maximum_size = Vector2(0, 200)
 layout_mode = 2
-scroll_fit_content_height = true
 placeholder_text = "License text"
+scroll_fit_content_height = true

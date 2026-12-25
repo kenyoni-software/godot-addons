@@ -153,7 +153,7 @@ func _matches_filter(component: Component, filter_text: String) -> bool:
         || component.category.to_lower().contains(filter_text)
 
 func _refresh_dependency_count() -> void:
-    self._toolbar.dependency_count = len(Licenses.get_required_engine_components())
+    self._toolbar.dependency_count = self._li.count()
 
 func _on_category_selected(_idx: int) -> void:
     if self._updating_categories:
@@ -176,7 +176,7 @@ func _on_toolbar_add_component(component: Component) -> void:
 func _on_show_engine_components(show_: bool) -> void:
     self._show_engine_components = show_
     if show_:
-        self._readonly_components = Licenses.get_required_engine_components()
+        self._readonly_components = Licenses.get_engine_components()
     else:
         self._readonly_components = []
         if self._selected_component != null && self._selected_component.readonly:
@@ -187,7 +187,7 @@ func _on_show_engine_components(show_: bool) -> void:
 
 func _on_update_dependencies_requested() -> void:
     if self._show_engine_components:
-        self._readonly_components = Licenses.get_required_engine_components()
+        self._readonly_components = Licenses.get_engine_components()
     else:
         self._readonly_components = []
     self._refresh_dependency_count()

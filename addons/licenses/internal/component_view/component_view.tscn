@@ -47,6 +47,7 @@ layout_mode = 2
 [node name="duplicate" type="Button" parent="header" unique_id=280480015]
 layout_mode = 2
 size_flags_vertical = 4
+tooltip_text = "Duplicate component"
 
 [node name="metadata" type="PanelContainer" parent="." unique_id=267207297]
 layout_mode = 2
@@ -159,6 +160,7 @@ size_flags_horizontal = 3
 
 [node name="open_website" type="Button" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/metadata/h_box_container" unique_id=1325336399]
 layout_mode = 2
+tooltip_text = "Open website"
 
 [node name="description_key" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/metadata" unique_id=1043158545 instance=ExtResource("3_03ic7")]
 layout_mode = 2
@@ -189,6 +191,7 @@ text = "Linked Resources"
 
 [node name="add" type="Button" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/resource_paths/header" unique_id=1364022194]
 layout_mode = 2
+tooltip_text = "Add resource path"
 
 [node name="resource_path_items" type="VBoxContainer" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/resource_paths" unique_id=543549655]
 layout_mode = 2
@@ -215,6 +218,7 @@ text = "Copyright"
 
 [node name="add_copyright" type="Button" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/copyright_licenses/copyright_header" unique_id=2040985915]
 layout_mode = 2
+tooltip_text = "Add copyright"
 
 [node name="copyright_items" type="VBoxContainer" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/copyright_licenses" unique_id=347914685]
 layout_mode = 2
@@ -229,6 +233,7 @@ text = "Licenses"
 
 [node name="add_license" type="Button" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/copyright_licenses/licenses_header" unique_id=1275745478]
 layout_mode = 2
+tooltip_text = "Add license"
 
 [node name="license_items" type="VBoxContainer" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/copyright_licenses" unique_id=531176329]
 layout_mode = 2

@@ -13,7 +13,7 @@ script = ExtResource("1_gkwot")
 _categories = NodePath("v_box_container/categories")
 _filter = NodePath("v_box_container/filter")
 _toolbar = NodePath("v_box_container/toolbar")
-_items = NodePath("v_box_container/items")
+_items = NodePath("v_box_container/scroll_container/items")
 
 [node name="v_box_container" type="VBoxContainer" parent="." unique_id=826384237]
 layout_mode = 2
@@ -27,5 +27,10 @@ layout_mode = 2
 [node name="categories" type="OptionButton" parent="v_box_container" unique_id=189219497]
 layout_mode = 2
 
-[node name="items" type="VBoxContainer" parent="v_box_container" unique_id=1188403918]
+[node name="scroll_container" type="ScrollContainer" parent="v_box_container" unique_id=1831996268]
 layout_mode = 2
+size_flags_vertical = 3
+
+[node name="items" type="VBoxContainer" parent="v_box_container/scroll_container" unique_id=1188403918]
+layout_mode = 2
+size_flags_horizontal = 3

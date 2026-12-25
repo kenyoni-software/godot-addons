@@ -23,3 +23,5 @@ layout_mode = 2
 
 [node name="delete" type="Button" parent="h_box_container" unique_id=942580129]
 layout_mode = 2
+tooltip_text = "Delete component"
+flat = true

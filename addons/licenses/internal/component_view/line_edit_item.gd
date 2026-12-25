@@ -37,7 +37,6 @@ func clear_warning() -> void:
 
 func _ready() -> void:
     self._remove_button.icon = self.get_theme_icon(&"Remove", &"EditorIcons")
-    self._remove_button.tooltip_text = "Remove"
 
     self._remove_button.pressed.connect(self.remove.emit)
     self._edit.text_changed.connect(self.text_changed.emit)

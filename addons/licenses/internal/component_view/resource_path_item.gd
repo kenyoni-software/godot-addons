@@ -19,7 +19,6 @@ func _exit_tree() -> void:
 func _ready() -> void:
     super._ready()
     self._open_dir_button.icon = self.get_theme_icon(&"FolderBrowse", &"EditorIcons")
-    self._open_dir_button.tooltip_text = "Select resource path"
 
     self._open_dir_button.pressed.connect(self._on_open_dir_pressed)
     self._edit.text_changed.connect(self.path_changed.emit)

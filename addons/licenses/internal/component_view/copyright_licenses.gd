@@ -24,9 +24,7 @@ func set_component(new_component: Component) -> void:
 
 func _ready() -> void:
     self._add_copyright_button.icon = self.get_theme_icon(&"Add", &"EditorIcons")
-    self._add_copyright_button.tooltip_text = "Add copyright"
     self._add_license_button.icon = self.get_theme_icon(&"Add", &"EditorIcons")
-    self._add_license_button.tooltip_text = "Add license"
     self._add_copyright_button.pressed.connect(self._on_add_copyright_pressed)
     self._add_license_button.pressed.connect(self._on_add_license_pressed)
 

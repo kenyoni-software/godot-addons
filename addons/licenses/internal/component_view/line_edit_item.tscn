@@ -20,3 +20,4 @@ size_flags_horizontal = 3
 
 [node name="remove" type="Button" parent="." unique_id=1716757583]
 layout_mode = 2
+tooltip_text = "Remove"

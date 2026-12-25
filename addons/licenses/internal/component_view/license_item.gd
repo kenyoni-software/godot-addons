@@ -48,9 +48,7 @@ func set_readonly(new_readonly: bool) -> void:
 
 func _ready() -> void:
     self._remove_button.icon = self.get_theme_icon(&"Remove", &"EditorIcons")
-    self._remove_button.tooltip_text = "Remove license"
     self._browse_button.icon = self.get_theme_icon(&"FolderBrowse", &"EditorIcons")
-    self._browse_button.tooltip_text = "Select license file"
 
     self._name_edit.text_changed.connect(self._on_name_changed)
     self._identifier_edit.text_changed.connect(self._on_identifier_changed)
@@ -90,7 +88,7 @@ func _update_warnings() -> void:
     if self.license.name == "":
         descriptions.append("license name is empty")
     if self.license.file != "" && !FileAccess.file_exists(self.license.file):
-        descriptions.append("license file '" + self.license.file + "' does not exist")
+        descriptions.append("license file does not exist")
     if descriptions.is_empty():
         self._warn_icon.clear_warning()
     else:

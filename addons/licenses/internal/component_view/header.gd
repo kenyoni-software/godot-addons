@@ -32,7 +32,6 @@ func set_category(new_category: String) -> void:
 
 func _ready() -> void:
     self._duplicate_button.icon = self.get_theme_icon(&"Duplicate", &"EditorIcons")
-    self._duplicate_button.tooltip_text = "Duplicate component"
     self._duplicate_button.pressed.connect(self.duplicate.emit)
 
     self.component_name = self.component_name
