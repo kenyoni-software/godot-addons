@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://ds7und7wqysp1" path="res://addons/licenses/internal/editor_dock.gd" id="1_0s46i"]
 [ext_resource type="PackedScene" uid="uid://bdnmjejn6lv87" path="res://addons/licenses/internal/license_manager.tscn" id="2_618y4"]
 
-[node name="editor_dock" type="EditorDock" unique_id=1204700963 node_paths=PackedStringArray("_license_manager")]
+[node name="editor_dock" type="EditorDock" unique_id=1204700963 node_paths=PackedStringArray("_license_manager", "_panel_container")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -13,7 +13,11 @@ closable = true
 default_slot = 8
 available_layouts = 15
 script = ExtResource("1_0s46i")
-_license_manager = NodePath("license_manager")
+_license_manager = NodePath("panel_container/license_manager")
+_panel_container = NodePath("panel_container")
 
-[node name="license_manager" parent="." unique_id=836951519 instance=ExtResource("2_618y4")]
+[node name="panel_container" type="PanelContainer" parent="." unique_id=1774117793]
+layout_mode = 2
+
+[node name="license_manager" parent="panel_container" unique_id=836951519 instance=ExtResource("2_618y4")]
 layout_mode = 2

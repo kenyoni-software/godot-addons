@@ -31,6 +31,8 @@ func set_category(new_category: String) -> void:
         self._category_label.text = new_category
 
 func _ready() -> void:
+    self._name_label.add_theme_font_override(&"font", self.get_theme_font(&"title", &"EditorFonts"))
+    self._id_label.add_theme_font_override(&"font", self.get_theme_font(&"source", &"EditorFonts"))
     self._duplicate_button.icon = self.get_theme_icon(&"Duplicate", &"EditorIcons")
     self._duplicate_button.pressed.connect(self.duplicate.emit)
 

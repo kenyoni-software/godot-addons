@@ -18,6 +18,10 @@ _warn_icon = NodePath("header/warn")
 [node name="header" type="HBoxContainer" parent="." unique_id=1843925101]
 layout_mode = 2
 
+[node name="warn" parent="header" unique_id=1843925104 instance=ExtResource("2_warnl")]
+visible = false
+layout_mode = 2
+
 [node name="name" type="LineEdit" parent="header" unique_id=1843925102]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -27,11 +31,6 @@ placeholder_text = "Name"
 layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "Identifier"
-
-[node name="warn" parent="header" unique_id=1843925104 instance=ExtResource("2_warnl")]
-visible = false
-layout_mode = 2
-hide_if_none = true
 
 [node name="remove" type="Button" parent="header" unique_id=1843925105]
 layout_mode = 2
@@ -59,7 +58,7 @@ tooltip_text = "Select license file"
 
 [node name="text" type="TextEdit" parent="." unique_id=1843925110]
 custom_minimum_size = Vector2(0, 100)
-custom_maximum_size = Vector2(-1, 200)
+custom_maximum_size = Vector2(-1, 400)
 layout_mode = 2
 placeholder_text = "License text"
 scroll_fit_content_height = true

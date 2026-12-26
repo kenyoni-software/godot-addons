@@ -168,6 +168,7 @@ tooltip_text = "Open website"
 
 [node name="description_key" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/metadata" unique_id=1043158545 instance=ExtResource("3_03ic7")]
 layout_mode = 2
+size_flags_vertical = 0
 text = "Description"
 
 [node name="description_edit" type="TextEdit" parent="metadata/margin_container/v_box_container/scroll_container/tab_container/metadata" unique_id=713045771]

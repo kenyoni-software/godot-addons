@@ -64,6 +64,7 @@ func set_dependency_count(new_count: int) -> void:
 func _ready() -> void:
     self._li = LicensesInterface.get_interface()
 
+    self._dep_label.add_theme_font_override("font", self.get_theme_font(&"title", &"EditorFonts"))
     self._add_menu.icon = self.get_theme_icon(&"Add", &"EditorIcons")
     self._menu_button.icon = self.get_theme_icon(&"GuiTabMenuHl", &"EditorIcons")
     var menu: PopupMenu = self._menu_button.get_popup()

@@ -15,12 +15,12 @@ func set_text(new_text: String) -> void:
 func set_readonly(new_readonly: bool) -> void:
     super.set_readonly(new_readonly)
     if self._open_dir_button != null:
-        self._open_dir_button.disabled = new_readonly
+        self._open_dir_button.visible = !new_readonly
 
 func _ready() -> void:
     super._ready()
     self._open_dir_button.icon = self.get_theme_icon(&"FolderBrowse", &"EditorIcons")
-    self._show_in_file_system_button.icon = self.get_theme_icon(&"Filesystem", &"EditorIcons")
+    self._show_in_file_system_button.icon = self.get_theme_icon(&"ShowInFileSystem", &"EditorIcons")
 
     self._open_dir_button.pressed.connect(self._on_open_dir_pressed)
     self._show_in_file_system_button.pressed.connect(self._on_show_in_file_system_pressed)
@@ -29,7 +29,8 @@ func _ready() -> void:
 func _update_show_in_file_system_button() -> void:
     if self._show_in_file_system_button == null || self._edit == null:
         return
-    self._show_in_file_system_button.disabled = PathUtils.resolve_res_path(self._edit.text) == ""
+    var resolved_path: String = PathUtils.resolve_res_path(self._edit.text)
+    self._show_in_file_system_button.visible = resolved_path != "" && FileAccess.file_exists(resolved_path)
 
 func _on_edit_text_changed(new_text: String) -> void:
     self._update_show_in_file_system_button()

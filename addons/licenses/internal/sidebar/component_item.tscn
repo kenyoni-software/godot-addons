@@ -17,6 +17,8 @@ layout_mode = 2
 [node name="name" type="Label" parent="h_box_container" unique_id=1161470137]
 layout_mode = 2
 size_flags_horizontal = 19
+vertical_alignment = 1
+text_overrun_behavior = 5
 
 [node name="warn" parent="h_box_container" unique_id=708693934 instance=ExtResource("2_g0oa2")]
 layout_mode = 2

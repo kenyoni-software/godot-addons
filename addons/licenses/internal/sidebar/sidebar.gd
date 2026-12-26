@@ -57,6 +57,7 @@ func select_component(component: Component) -> void:
 
 func set_selected_component(component: Component) -> void:
     self._selected_component = component
+    self._sync_item_selection()
 
 func has_component(component: Component) -> bool:
     if component == null:
@@ -134,6 +135,7 @@ func _rebuild_items(components: Array[Component]) -> void:
         category_item.count = category_item.count + 1
 
         var component_item: ComponentItem = ComponentItemScene.instantiate()
+        component_item.set_meta(&"component", component)
         component_item.selected.connect(self._on_component_item_selected.bind(component))
         component_item.delete.connect(self._on_component_item_delete.bind(component))
         self._items.add_child(component_item)
@@ -146,6 +148,13 @@ func _rebuild_items(components: Array[Component]) -> void:
             component_item.warning = Warn.State.WARNING
             component_item.warning_description = "\n".join(warnings)
         component_item.readonly = component.readonly
+        component_item.is_selected = component == self._selected_component
+
+func _sync_item_selection() -> void:
+    for child: Node in self._items.get_children():
+        if child is ComponentItem:
+            var component_item: ComponentItem = child as ComponentItem
+            component_item.is_selected = component_item.get_meta(&"component", null) == self._selected_component
 
 func _matches_filter(component: Component, filter_text: String) -> bool:
     return component.name.to_lower().contains(filter_text) \
@@ -165,6 +174,7 @@ func _on_filter_changed(_new_text: String) -> void:
 
 func _on_component_item_selected(component: Component) -> void:
     self._selected_component = component
+    self._sync_item_selection()
     self.component_selected.emit(component)
 
 func _on_component_item_delete(component: Component) -> void:

@@ -41,17 +41,16 @@ func set_readonly(new_readonly: bool) -> void:
         self._web_edit.editable = !new_readonly
     if self._file_edit != null:
         self._file_edit.editable = !new_readonly
-    if self._text_edit != null:
-        self._text_edit.editable = !new_readonly
+    self._update_text_edit_editable()
     if self._browse_button != null:
-        self._browse_button.disabled = new_readonly
+        self._browse_button.visible = !new_readonly
     if self._remove_button != null:
-        self._remove_button.disabled = new_readonly
+        self._remove_button.visible = !new_readonly
 
 func _ready() -> void:
     self._remove_button.icon = self.get_theme_icon(&"Remove", &"EditorIcons")
     self._browse_button.icon = self.get_theme_icon(&"FolderBrowse", &"EditorIcons")
-    self._show_in_file_system_button.icon = self.get_theme_icon(&"Filesystem", &"EditorIcons")
+    self._show_in_file_system_button.icon = self.get_theme_icon(&"ShowInFileSystem", &"EditorIcons")
 
     self._name_edit.text_changed.connect(self._on_name_changed)
     self._identifier_edit.text_changed.connect(self._on_identifier_changed)
@@ -72,16 +71,35 @@ func _refresh() -> void:
         self._identifier_edit.text = self.license.identifier
         self._web_edit.text = self.license.web
         self._file_edit.text = ResourceUID.ensure_path(self.license.file).simplify_path()
-        self._text_edit.text = self.license.text
     else:
         self._name_edit.text = ""
         self._identifier_edit.text = ""
         self._web_edit.text = ""
         self._file_edit.text = ""
-        self._text_edit.text = ""
+    self._refresh_text_edit()
     self._updating = false
     self._update_show_in_file_system_button()
     self._update_warnings()
+
+func _refresh_text_edit() -> void:
+    if self._text_edit == null:
+        return
+    var was_updating: bool = self._updating
+    self._updating = true
+    if self.license == null:
+        self._text_edit.text = ""
+    elif self.license.file != "":
+        self._text_edit.text = self.license.get_license_text()
+    else:
+        self._text_edit.text = self.license.text
+    self._updating = was_updating
+    self._update_text_edit_editable()
+
+func _update_text_edit_editable() -> void:
+    if self._text_edit == null:
+        return
+    var has_file: bool = self.license != null && self.license.file != ""
+    self._text_edit.editable = !self.readonly && !has_file
 
 func _update_show_in_file_system_button() -> void:
     if self._show_in_file_system_button == null:
@@ -89,7 +107,8 @@ func _update_show_in_file_system_button() -> void:
     var path: String = ""
     if self.license != null:
         path = self.license.file
-    self._show_in_file_system_button.disabled = PathUtils.resolve_res_path(path) == ""
+    var resolved_path: String = PathUtils.resolve_res_path(path)
+    self._show_in_file_system_button.visible = resolved_path != "" && FileAccess.file_exists(resolved_path)
 
 func _update_warnings() -> void:
     if self._warn_icon == null:
@@ -132,11 +151,14 @@ func _on_file_changed(new_text: String) -> void:
     if self._updating || self.license == null || self.readonly:
         return
     self.license.file = new_text
+    if new_text != "":
+        self.license.text = ""
+    self._refresh_text_edit()
     self._update_show_in_file_system_button()
     self._notify_changed()
 
 func _on_text_changed() -> void:
-    if self._updating || self.license == null || self.readonly:
+    if self._updating || self.license == null || self.readonly || self.license.file != "":
         return
     self.license.text = self._text_edit.text
     self._notify_changed()
@@ -152,7 +174,7 @@ func _on_browse_pressed() -> void:
     dialog.canceled.connect(dialog.queue_free)
     dialog.close_requested.connect(dialog.queue_free)
     dialog.file_selected.connect(self._on_file_selected)
-    dialog.file_selected.connect(dialog.queue_free)
+    dialog.file_selected.connect(func(_path: String): dialog.queue_free())
     var current_file: String = ResourceUID.ensure_path(self.license.file).simplify_path()
     if current_file != "":
         dialog.current_path = current_file
@@ -163,7 +185,12 @@ func _on_file_selected(path: String) -> void:
         return
     var resolved_path: String = ResourceUID.ensure_path(path).simplify_path()
     self.license.file = resolved_path
+    self.license.text = ""
+    var was_updating: bool = self._updating
+    self._updating = true
     self._file_edit.text = resolved_path
+    self._updating = was_updating
+    self._refresh_text_edit()
     self._update_show_in_file_system_button()
     self._update_warnings()
     self.changed.emit()

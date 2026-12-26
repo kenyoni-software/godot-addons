@@ -18,7 +18,6 @@ layout_mode = 2
 [node name="warn" parent="." unique_id=708693934 instance=ExtResource("2_warn")]
 visible = false
 layout_mode = 2
-hide_if_none = true
 
 [node name="project_label" type="Label" parent="." unique_id=915675705]
 layout_mode = 2

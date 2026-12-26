@@ -12,7 +12,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_xs0c3")
-_component_view = NodePath("v_box_container/h_split_container/panel_container_2/component")
+_component_view = NodePath("v_box_container/h_split_container/panel_container_2/panel_2/component")
 _sidebar = NodePath("v_box_container/h_split_container/panel_container/margin_container/sidebar")
 _select_component_note = NodePath("v_box_container/h_split_container/panel_container_2/select_component_note")
 _toolbar = NodePath("v_box_container/panel_container/margin_container/toolbar")
@@ -38,7 +38,7 @@ split_offset = -76
 [node name="panel_container" type="PanelContainer" parent="v_box_container/h_split_container" unique_id=759366432]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.25
+size_flags_stretch_ratio = 0.3
 
 [node name="margin_container" type="MarginContainer" parent="v_box_container/h_split_container/panel_container" unique_id=1947800708]
 layout_mode = 2
@@ -50,7 +50,10 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="component" parent="v_box_container/h_split_container/panel_container_2" unique_id=1483364328 instance=ExtResource("3_kes6c")]
+[node name="panel_2" type="PanelContainer" parent="v_box_container/h_split_container/panel_container_2" unique_id=233334547]
+layout_mode = 2
+
+[node name="component" parent="v_box_container/h_split_container/panel_container_2/panel_2" unique_id=1483364328 instance=ExtResource("3_kes6c")]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 3

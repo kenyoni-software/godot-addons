@@ -14,10 +14,15 @@ signal delete()
     set = set_warning_description
 @export var readonly: bool = false:
     set = set_readonly
+@export var is_selected: bool = false:
+    set = set_is_selected
 
 @export var _name_label: Label
 @export var _warn_icon: Warn
 @export var _delete_button: Button
+
+var _hovered: bool = false
+var _pressed: bool = false
 
 func set_component_name(new_name: String) -> void:
     component_name = new_name
@@ -39,9 +44,16 @@ func set_readonly(new_readonly: bool) -> void:
     if self._delete_button != null:
         self._delete_button.visible = !new_readonly
 
+func set_is_selected(new_is_selected: bool) -> void:
+    is_selected = new_is_selected
+    if self.is_node_ready():
+        self._update_stylebox()
+
 func _ready() -> void:
     self.mouse_filter = Control.MOUSE_FILTER_STOP
     self._setup_ui()
+    self.mouse_entered.connect(self._on_mouse_entered)
+    self.mouse_exited.connect(self._on_mouse_exited)
 
     self._delete_button.pressed.connect(self.delete.emit)
     self.gui_input.connect(self._on_gui_input)
@@ -50,13 +62,41 @@ func _ready() -> void:
     self.warning = self.warning
     self.warning_description = self.warning_description
     self.readonly = self.readonly
+    self._update_stylebox()
 
 func _setup_ui() -> void:
     self._delete_button.icon = self.get_theme_icon(&"Remove", &"EditorIcons")
 
+func _update_stylebox() -> void:
+    var stylebox: StyleBox
+    if self._pressed && self._hovered:
+        stylebox = self.get_theme_stylebox(&"hover_pressed", &"FlatButton")
+    elif self._pressed || self.is_selected:
+        stylebox = self.get_theme_stylebox(&"pressed", &"FlatButton")
+    elif self._hovered:
+        stylebox = self.get_theme_stylebox(&"hover", &"FlatButton")
+    else:
+        stylebox = self.get_theme_stylebox(&"normal", &"FlatButton")
+    self.add_theme_stylebox_override(&"panel", stylebox)
+
+func _on_mouse_entered() -> void:
+    self._hovered = true
+    self._update_stylebox()
+
+func _on_mouse_exited() -> void:
+    self._hovered = false
+    self._pressed = false
+    self._update_stylebox()
+
 func _on_gui_input(event: InputEvent) -> void:
     if event is InputEventMouseButton:
         var mouse_event: InputEventMouseButton = event as InputEventMouseButton
-        if mouse_event.pressed && mouse_event.button_index == MOUSE_BUTTON_LEFT:
-            self.selected.emit()
-            self.accept_event()
+        if mouse_event.button_index == MOUSE_BUTTON_LEFT:
+            if mouse_event.pressed:
+                self._pressed = true
+                self._update_stylebox()
+                self.selected.emit()
+                self.accept_event()
+            else:
+                self._pressed = false
+                self._update_stylebox()
