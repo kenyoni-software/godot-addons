@@ -24,7 +24,6 @@ enum MenuOptions {
     set = set_is_project
 
 var _error: String = ""
-var _load_dialog: EditorFileDialog = null
 
 func set_path(new_path: String) -> void:
     path = ResourceUID.ensure_path(new_path).simplify_path()
@@ -78,17 +77,6 @@ func _ready() -> void:
     self.is_project = self.is_project
     self.set_error(self._error)
 
-func _exit_tree() -> void:
-    if self._load_dialog != null && is_instance_valid(self._load_dialog):
-        if self._load_dialog.file_selected.is_connected(self._on_file_selected):
-            self._load_dialog.file_selected.disconnect(self._on_file_selected)
-        if self._load_dialog.canceled.is_connected(self._on_dialog_canceled):
-            self._load_dialog.canceled.disconnect(self._on_dialog_canceled)
-        if self._load_dialog.close_requested.is_connected(self._on_dialog_close_requested):
-            self._load_dialog.close_requested.disconnect(self._on_dialog_close_requested)
-        self._load_dialog.queue_free()
-        self._load_dialog = null
-
 func _on_menu_id_pressed(id: int) -> void:
     match id:
         MenuOptions.LOAD_LICENSE_CATALOG:
@@ -99,41 +87,22 @@ func _on_menu_id_pressed(id: int) -> void:
         MenuOptions.RELOAD_CATALOG:
             self.reload_catalog_requested.emit()
 
-func _ensure_load_dialog() -> EditorFileDialog:
-    if self._load_dialog != null && is_instance_valid(self._load_dialog):
-        return self._load_dialog
-    self._load_dialog = EditorFileDialog.new()
-    if self._load_dialog == null:
-        return null
-    self.add_child(self._load_dialog)
-    self._load_dialog.access = EditorFileDialog.ACCESS_RESOURCES
-    self._load_dialog.file_mode = EditorFileDialog.FILE_MODE_OPEN_FILE
-    self._load_dialog.filters = ["*.json ; JSON files"]
-    self._load_dialog.close_requested.connect(self._on_dialog_close_requested)
-    self._load_dialog.canceled.connect(self._on_dialog_canceled)
-    self._load_dialog.file_selected.connect(self._on_file_selected)
-    return self._load_dialog
-
 func _open_load_dialog() -> void:
     if !Engine.is_editor_hint():
         return
-    var dialog: EditorFileDialog = self._ensure_load_dialog()
-    if dialog == null:
-        return
+    var dialog: EditorFileDialog = EditorFileDialog.new()
+    dialog.access = EditorFileDialog.ACCESS_RESOURCES
+    dialog.file_mode = EditorFileDialog.FILE_MODE_OPEN_FILE
+    dialog.filters = ["*.json ; JSON files"]
+    dialog.canceled.connect(dialog.queue_free)
+    dialog.confirmed.connect(dialog.queue_free)
+    dialog.close_requested.connect(dialog.queue_free)
+    dialog.file_selected.connect(self._on_file_selected)
+    dialog.file_selected.connect(dialog.queue_free)
     var resolved_path: String = ResourceUID.ensure_path(self.path).simplify_path()
     if resolved_path != "":
         dialog.current_path = resolved_path
-    dialog.popup_centered_ratio(0.4)
-
-func _on_dialog_canceled() -> void:
-    if self._load_dialog != null && is_instance_valid(self._load_dialog):
-        self._load_dialog.hide()
-
-func _on_dialog_close_requested() -> void:
-    if self._load_dialog != null && is_instance_valid(self._load_dialog):
-        self._load_dialog.hide()
+    EditorInterface.popup_dialog_centered_ratio(dialog, 0.4)
 
 func _on_file_selected(new_path: String) -> void:
-    if self._load_dialog != null && is_instance_valid(self._load_dialog):
-        self._load_dialog.hide()
     self.load_catalog_requested.emit(ResourceUID.ensure_path(new_path).simplify_path())

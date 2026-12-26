@@ -192,7 +192,7 @@ func _set_readonly_components(new_components: Array[Component]) -> void:
 func _on_show_engine_components(show_: bool) -> void:
     self._show_engine_components = show_
     if show_:
-        self._set_readonly_components(self._li.get_engine_components())
+        self._set_readonly_components(Licenses.get_engine_components())
     else:
         self._set_readonly_components([])
     self._refresh_dependency_count()
@@ -200,7 +200,7 @@ func _on_show_engine_components(show_: bool) -> void:
 
 func _on_update_dependencies_requested() -> void:
     if self._show_engine_components:
-        self._set_readonly_components(self._li.get_engine_components())
+        self._set_readonly_components(Licenses.get_engine_components())
     else:
         self._set_readonly_components([])
     self._refresh_dependency_count()
@@ -210,5 +210,13 @@ func _on_category_renamed(new_name: String, old_category: String) -> void:
     if new_name == old_category || self._li == null:
         return
     # Engine components are readonly and intentionally keep their original category.
-    if !self._li.rename_category(old_category, new_name):
+    var changed: bool = false
+    for component: Component in self._li.components():
+        if component.category == old_category:
+            component.category = new_name
+            changed = true
+    if changed:
+        self._li.sort_custom(Licenses.compare_components_ascending)
+        self._li.emit_components_changed()
+    else:
         self.reload()

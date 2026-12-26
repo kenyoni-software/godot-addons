@@ -55,3 +55,15 @@ static func relative_to(path: String, base_dir: String) -> String:
     if resolved_base == "res://":
         return resolved_path.trim_prefix("res://")
     return resolved_path.trim_prefix(resolved_base + "/")
+
+## Selects and reveals the given project path in the editor's FileSystemDock.
+static func show_in_file_system(path: String) -> void:
+    if !Engine.is_editor_hint():
+        return
+    var resolved_path: String = resolve_res_path(path)
+    if resolved_path == "":
+        return
+    var file_system_dock: FileSystemDock = EditorInterface.get_file_system_dock()
+    if file_system_dock == null:
+        return
+    file_system_dock.navigate_to_path(resolved_path)

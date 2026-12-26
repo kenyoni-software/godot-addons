@@ -27,15 +27,11 @@ class Warning:
 
 func set_state(new_state: State) -> void:
     state = new_state
-    match new_state:
-        State.WARNING:
-            self.texture = self.get_theme_icon(&"Warning", &"EditorIcons")
-        State.ERROR:
-            self.texture = self.get_theme_icon(&"Error", &"EditorIcons")
-        State.WARNING_AND_ERROR:
-            self.texture = self.get_theme_icon(&"ErrorWarning", &"EditorIcons")
-        _:
-            self.texture = null
+    var icon_name: StringName = get_icon_name(new_state)
+    if icon_name != &"":
+        self.texture = self.get_theme_icon(icon_name, &"EditorIcons")
+    else:
+        self.texture = null
     self.visible = !(hide_if_none && new_state == State.NONE)
 
 func set_description(new_description: String) -> void:
@@ -56,3 +52,14 @@ func set_warning(warning: Warning) -> void:
 
 func clear_warning() -> void:
     self.set_warning(null)
+
+static func get_icon_name(new_state: State) -> StringName:
+    match new_state:
+        State.WARNING:
+            return &"Warning"
+        State.ERROR:
+            return &"Error"
+        State.WARNING_AND_ERROR:
+            return &"ErrorWarning"
+        _:
+            return &""

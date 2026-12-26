@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://bq2x7wam4k1n3" path="res://addons/licenses/internal/component_view/license_item.gd" id="1_licen"]
 [ext_resource type="PackedScene" uid="uid://cbhx473x4lul7" path="res://addons/licenses/internal/utils/warn.tscn" id="2_warnl"]
 
-[node name="license_item" type="VBoxContainer" unique_id=1843925017 node_paths=PackedStringArray("_name_edit", "_identifier_edit", "_web_edit", "_file_edit", "_browse_button", "_text_edit", "_remove_button", "_warn_icon")]
+[node name="license_item" type="VBoxContainer" unique_id=1843925017 node_paths=PackedStringArray("_name_edit", "_identifier_edit", "_web_edit", "_file_edit", "_browse_button", "_text_edit", "_show_in_file_system_button", "_remove_button", "_warn_icon")]
 script = ExtResource("1_licen")
 _name_edit = NodePath("header/name")
 _identifier_edit = NodePath("header/identifier")
@@ -11,6 +11,7 @@ _web_edit = NodePath("web")
 _file_edit = NodePath("file_container/file")
 _browse_button = NodePath("file_container/browse")
 _text_edit = NodePath("text")
+_show_in_file_system_button = NodePath("file_container/show_in_file_system")
 _remove_button = NodePath("header/remove")
 _warn_icon = NodePath("header/warn")
 
@@ -48,13 +49,17 @@ layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "License file"
 
+[node name="show_in_file_system" type="Button" parent="file_container" unique_id=984211726]
+layout_mode = 2
+tooltip_text = "Show license file in File System"
+
 [node name="browse" type="Button" parent="file_container" unique_id=1843925109]
 layout_mode = 2
 tooltip_text = "Select license file"
 
 [node name="text" type="TextEdit" parent="." unique_id=1843925110]
 custom_minimum_size = Vector2(0, 100)
-custom_maximum_size = Vector2(0, 200)
+custom_maximum_size = Vector2(-1, 200)
 layout_mode = 2
 placeholder_text = "License text"
 scroll_fit_content_height = true

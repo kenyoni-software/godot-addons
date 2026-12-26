@@ -84,9 +84,9 @@ func refresh() -> void:
 
 func _update_website_button() -> void:
     if self._component != null && self._component.web != "" && Component._is_allowed_website_url(self._component.web):
-        self._open_website_button.disabled = false
+        self._open_website_button.visible = true
     else:
-        self._open_website_button.disabled = true
+        self._open_website_button.visible = false
 
 func _update_warnings() -> void:
     if self._component == null:

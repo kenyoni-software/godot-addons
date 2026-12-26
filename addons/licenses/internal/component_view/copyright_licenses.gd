@@ -32,15 +32,15 @@ func refresh() -> void:
     self._updating = true
     self._clear_items()
     if self._component != null:
-        self._add_copyright_button.disabled = self._component.readonly
-        self._add_license_button.disabled = self._component.readonly
+        self._add_copyright_button.visible = !self._component.readonly
+        self._add_license_button.visible = !self._component.readonly
         for copyright_text: String in self._component.copyright:
             self._add_copyright_item(copyright_text)
         for license: Component.License in self._component.licenses:
             self._add_license_item(license)
     else:
-        self._add_copyright_button.disabled = true
-        self._add_license_button.disabled = true
+        self._add_copyright_button.visible = false
+        self._add_license_button.visible = false
     self._updating = false
 
 func _clear_items() -> void:

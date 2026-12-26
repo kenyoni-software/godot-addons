@@ -8,19 +8,23 @@
 [ext_resource type="Script" uid="uid://dxd40phr44y62" path="res://addons/licenses/internal/component_view/resource_paths.gd" id="6_eb2kr"]
 [ext_resource type="Script" uid="uid://dgcbowfgm2mx4" path="res://addons/licenses/internal/component_view/copyright_licenses.gd" id="7_ssga2"]
 
-[node name="component" type="VBoxContainer" unique_id=1457423754 node_paths=PackedStringArray("_header", "_metadata", "_resource_paths", "_copyright_licenses")]
+[node name="component" type="VBoxContainer" unique_id=1457423754 node_paths=PackedStringArray("_header", "_metadata", "_resource_paths", "_copyright_licenses", "_tab_bar")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_yuw0k")
-_header = NodePath("header")
+_header = NodePath("panel_container/header")
 _metadata = NodePath("metadata/margin_container/v_box_container/scroll_container/tab_container/metadata")
 _resource_paths = NodePath("metadata/margin_container/v_box_container/scroll_container/tab_container/resource_paths")
 _copyright_licenses = NodePath("metadata/margin_container/v_box_container/scroll_container/tab_container/copyright_licenses")
+_tab_bar = NodePath("metadata/margin_container/v_box_container/tab_bar")
 
-[node name="header" type="HBoxContainer" parent="." unique_id=357497296 node_paths=PackedStringArray("_name_label", "_id_label", "_category_label", "_duplicate_button")]
+[node name="panel_container" type="PanelContainer" parent="." unique_id=161717938]
+layout_mode = 2
+
+[node name="header" type="HBoxContainer" parent="panel_container" unique_id=357497296 node_paths=PackedStringArray("_name_label", "_id_label", "_category_label", "_duplicate_button")]
 layout_mode = 2
 script = ExtResource("2_03ic7")
 _name_label = NodePath("title/name")
@@ -28,23 +32,23 @@ _id_label = NodePath("title/h_box_container/id")
 _category_label = NodePath("title/h_box_container/category")
 _duplicate_button = NodePath("duplicate")
 
-[node name="title" type="VBoxContainer" parent="header" unique_id=1020344637]
+[node name="title" type="VBoxContainer" parent="panel_container/header" unique_id=1020344637]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="name" type="Label" parent="header/title" unique_id=1739559715]
+[node name="name" type="Label" parent="panel_container/header/title" unique_id=1739559715]
 layout_mode = 2
 
-[node name="h_box_container" type="HBoxContainer" parent="header/title" unique_id=1789548791]
+[node name="h_box_container" type="HBoxContainer" parent="panel_container/header/title" unique_id=1789548791]
 layout_mode = 2
 
-[node name="id" type="Label" parent="header/title/h_box_container" unique_id=93388027]
+[node name="id" type="Label" parent="panel_container/header/title/h_box_container" unique_id=93388027]
 layout_mode = 2
 
-[node name="category" type="Label" parent="header/title/h_box_container" unique_id=1754135587]
+[node name="category" type="Label" parent="panel_container/header/title/h_box_container" unique_id=1754135587]
 layout_mode = 2
 
-[node name="duplicate" type="Button" parent="header" unique_id=280480015]
+[node name="duplicate" type="Button" parent="panel_container/header" unique_id=280480015]
 layout_mode = 2
 size_flags_vertical = 4
 tooltip_text = "Duplicate component"

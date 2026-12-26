@@ -3,9 +3,10 @@
 [ext_resource type="Script" uid="uid://soctnfco80dx" path="res://addons/licenses/internal/component_view/resource_path_item.gd" id="1_4kcxu"]
 [ext_resource type="PackedScene" uid="uid://cbhx473x4lul7" path="res://addons/licenses/internal/utils/warn.tscn" id="1_dncsu"]
 
-[node name="resource_path_item" type="HBoxContainer" unique_id=172064155 node_paths=PackedStringArray("_open_dir_button", "_warn_icon", "_edit", "_remove_button")]
+[node name="resource_path_item" type="HBoxContainer" unique_id=172064155 node_paths=PackedStringArray("_open_dir_button", "_show_in_file_system_button", "_warn_icon", "_edit", "_remove_button")]
 script = ExtResource("1_4kcxu")
 _open_dir_button = NodePath("open_dir")
+_show_in_file_system_button = NodePath("show_in_filesystem")
 _warn_icon = NodePath("warn")
 _edit = NodePath("path")
 _remove_button = NodePath("remove")
@@ -18,6 +19,10 @@ hide_if_none = true
 [node name="path" type="LineEdit" parent="." unique_id=339070264]
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="show_in_filesystem" type="Button" parent="." unique_id=828153]
+layout_mode = 2
+tooltip_text = "Show path in filesystem"
 
 [node name="open_dir" type="Button" parent="." unique_id=694760150]
 layout_mode = 2

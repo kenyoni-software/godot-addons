@@ -25,7 +25,7 @@ func set_readonly(new_readonly: bool) -> void:
     if self._edit != null:
         self._edit.editable = !new_readonly
     if self._remove_button != null:
-        self._remove_button.disabled = new_readonly
+        self._remove_button.visible = !new_readonly
 
 func _ready() -> void:
     self._remove_button.icon = self.get_theme_icon(&"Remove", &"EditorIcons")

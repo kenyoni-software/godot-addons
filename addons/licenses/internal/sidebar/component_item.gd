@@ -38,7 +38,6 @@ func set_readonly(new_readonly: bool) -> void:
     readonly = new_readonly
     if self._delete_button != null:
         self._delete_button.visible = !new_readonly
-        self._delete_button.disabled = new_readonly
 
 func _ready() -> void:
     self.mouse_filter = Control.MOUSE_FILTER_STOP

@@ -35,7 +35,7 @@ func _enter_tree() -> void:
         if save_err != OK:
             push_error("Licenses: failed to save project settings: " + error_string(save_err))
 
-    var interface: LicensesInterface = LicensesInterface.create_interface()
+    var interface: Node = LicensesInterface.create_interface()
     if interface == null:
         push_error("Licenses: failed to create LicensesInterface")
         EditorInterface.set_plugin_enabled("licenses", false)

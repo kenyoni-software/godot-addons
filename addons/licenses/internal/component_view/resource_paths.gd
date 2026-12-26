@@ -26,11 +26,11 @@ func refresh() -> void:
     self._updating = true
     self._clear_items()
     if self._component != null:
-        self._add_button.disabled = self._component.readonly
+        self._add_button.visible = !self._component.readonly
         for path: String in self._component.paths:
             self._add_item(path)
     else:
-        self._add_button.disabled = true
+        self._add_button.visible = false
     self._updating = false
 
 func _clear_items() -> void:
