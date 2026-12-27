@@ -57,7 +57,7 @@ text = "Licenses"
 
 [node name="license_suggestions" type="MenuButton" parent="licenses_header" unique_id=102237366]
 layout_mode = 2
-tooltip_text = "Suggested license files from directories or common licenses."
+tooltip_text = "Suggested license files from directories or common licenses"
 text = "Licenses"
 flat = false
 
