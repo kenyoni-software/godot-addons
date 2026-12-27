@@ -32,7 +32,6 @@ enum _AddMenuOptions {
 @export var dependency_count: int = 0:
     set = set_dependency_count
 
-var _li: LicensesInterface
 var _add_plugin_menu: PopupMenu = PopupMenu.new()
 var _add_engine_menu: PopupMenu = PopupMenu.new()
 
@@ -42,8 +41,6 @@ func set_dependency_count(new_count: int) -> void:
         self._dep_count.text = str(new_count)
 
 func _ready() -> void:
-    self._li = LicensesInterface.get_interface()
-
     self._dep_label.add_theme_font_override("font", self.get_theme_font(&"title", &"EditorFonts"))
     self._add_menu.icon = self.get_theme_icon(&"Add", &"EditorIcons")
     self._menu_button.icon = self.get_theme_icon(&"GuiTabMenuHl", &"EditorIcons")
@@ -98,7 +95,7 @@ func _create_engine_menu_items() -> void:
 func _create_plugin_menu_items() -> void:
     self._add_plugin_menu.clear(true)
 
-    for item: LicensesInterface.AddonInfo in self._li.get_addons("res://addons/"):
+    for item: LicensesInterface.AddonInfo in LicensesInterface.get_addons("res://addons/"):
         var idx: int = self._add_plugin_menu.item_count
         self._add_plugin_menu.add_item(item.name)
         self._add_plugin_menu.set_item_tooltip(idx, item.cfg_path)
@@ -128,7 +125,7 @@ func _on_plugin_add_id_pressed(id: int) -> void:
     var cfg_path_value: Variant = self._add_plugin_menu.get_item_metadata(id)
     if cfg_path_value == null:
         return
-    var component: Component = self._li.create_or_update_component_from_addon(str(cfg_path_value))
+    var component: Component = LicensesInterface.create_or_update_component_from_addon(str(cfg_path_value))
     if component == null:
         return
     self.add_component.emit(component)

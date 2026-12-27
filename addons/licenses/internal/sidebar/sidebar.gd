@@ -21,7 +21,6 @@ signal component_removed(component: Component)
 @export var _toolbar: Toolbar
 @export var _items: VBoxContainer
 
-var _li: LicensesInterface
 var _show_engine_components: bool = false
 var _readonly_components: Array[Component] = []
 var _selected_component: Component = null
@@ -29,7 +28,6 @@ var _updating_categories: bool = false
 var _collapsed_categories: Dictionary = {}
 
 func _ready() -> void:
-    self._li = LicensesInterface.get_interface()
     self._categories.item_selected.connect(self._on_category_selected)
     self._filter.text_changed_debounced.connect(self._on_filter_changed)
     self._toolbar.add_component.connect(self._on_toolbar_add_component)
@@ -65,13 +63,13 @@ func set_selected_component(component: Component) -> void:
 func has_component(component: Component) -> bool:
     if component == null:
         return false
-    if self._li.components().has(component):
+    if LicensesInterface.components().has(component):
         return true
     return self._show_engine_components && self._readonly_components.has(component)
 
 func _get_all_components() -> Array[Component]:
     var components: Array[Component] = []
-    for component: Component in self._li.components():
+    for component: Component in LicensesInterface.components():
         components.append(component)
     for component: Component in self._readonly_components:
         components.append(component)
@@ -171,7 +169,7 @@ func _matches_filter(component: Component, filter_text: String) -> bool:
         || component.category.to_lower().contains(filter_text)
 
 func _refresh_dependency_count() -> void:
-    self._toolbar.dependency_count = self._li.count()
+    self._toolbar.dependency_count = LicensesInterface.count()
 
 func _on_category_selected(_idx: int) -> void:
     if self._updating_categories:
@@ -248,19 +246,19 @@ func _on_category_expanded_changed(expanded: bool, category: String) -> void:
         self._collapsed_categories[category] = true
 
 func _on_category_renamed(new_name: String, old_category: String) -> void:
-    if old_category == "" || new_name == old_category || self._li == null:
+    if old_category == "" || new_name == old_category:
         return
     if self._collapsed_categories.has(old_category):
         self._collapsed_categories.erase(old_category)
         self._collapsed_categories[new_name] = true
     # Engine components are readonly and intentionally keep their original category.
     var changed: bool = false
-    for component: Component in self._li.components():
+    for component: Component in LicensesInterface.components():
         if component.category == old_category:
             component.category = new_name
             changed = true
     if changed:
-        self._li.sort_custom(Licenses.compare_components_ascending)
-        self._li.emit_components_changed()
+        LicensesInterface.sort_custom(Licenses.compare_components_ascending)
+        LicensesInterface.emit_components_changed()
     else:
         self.reload()

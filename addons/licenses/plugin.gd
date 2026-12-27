@@ -34,13 +34,12 @@ func _enter_tree() -> void:
         if save_err != OK:
             push_error("Licenses: failed to save project settings: " + error_string(save_err))
 
-    var interface: LicensesInterface = LicensesInterface.create_interface()
-    if interface == null:
+    if LicensesInterface.create_interface() == null:
         push_error("Licenses: failed to create LicensesInterface")
         EditorInterface.set_plugin_enabled("licenses", false)
         return
-    interface.load_licenses(get_resolved_catalog_path())
-    self._file_watcher = FileSystemWatcher.new(interface)
+    LicensesInterface.load_licenses(get_resolved_catalog_path())
+    self._file_watcher = FileSystemWatcher.new()
 
     self._export_plugin = ExportPlugin.new()
     self.add_export_plugin(self._export_plugin)
@@ -48,14 +47,12 @@ func _enter_tree() -> void:
     self._editor_dock = LicensesDockScene.instantiate()
     self._editor_dock.title = self._get_plugin_name()
     self._editor_dock.dock_icon = self._get_plugin_icon()
-    if interface != null:
-        interface.set_editor_dock(self._editor_dock)
+    LicensesInterface.set_editor_dock(self._editor_dock)
     self.add_dock(self._editor_dock)
 
     self._context_menu_filesystem = ContextMenuFilesystem.new()
     self.add_context_menu_plugin(EditorContextMenuPlugin.CONTEXT_SLOT_FILESYSTEM, self._context_menu_filesystem)
-    if interface != null:
-        EditorInterface.get_command_palette().add_command("Show License Manager", "docks/kenyoni/licenses/open", interface.show_dock)
+    EditorInterface.get_command_palette().add_command("Show License Manager", "docks/kenyoni/licenses/open", LicensesInterface.show_dock)
 
 static func get_resolved_catalog_path() -> String:
     return ResourceUID.ensure_path(Licenses.get_license_data_filepath()).simplify_path()

@@ -19,7 +19,6 @@ enum IndentationType {
 @export var _select_component_note: CenterContainer
 @export var _toolbar: Toolbar
 
-var _li: LicensesInterface
 var _current_file: String = ""
 var _project_path: String = ""
 var _selected_component: Component = null
@@ -31,12 +30,12 @@ var _dirty: bool = false
 var _last_error: String = ""
 
 func _ready() -> void:
-    self._li = LicensesInterface.get_interface()
+    var interface: Node = LicensesInterface.get_interface()
     self._current_file = ResourceUID.ensure_path(Licenses.get_license_data_filepath()).simplify_path()
     self._project_path = self._current_file
     self._toolbar.path = self._display_path(self._current_file)
     self._toolbar.is_project = self._current_file == self._project_path
-    self._last_error = self._li.get_last_load_error() if self._li != null else ""
+    self._last_error = LicensesInterface.get_last_load_error()
     self._toolbar.set_error(self._last_error)
     self._toolbar.load_catalog_requested.connect(self._on_load_catalog_requested)
     self._toolbar.use_as_project_catalog_requested.connect(self._on_use_as_project_catalog_requested)
@@ -49,8 +48,8 @@ func _ready() -> void:
     self._component_view.component_edited.connect(self._on_component_edited)
     self._component_view.duplicate_requested.connect(self._on_component_duplicate_requested)
 
-    self._li.cfg_path_changed.connect(self._on_cfg_path_changed)
-    self._li.components_changed.connect(self._on_components_changed)
+    interface.cfg_path_changed.connect(self._on_cfg_path_changed)
+    interface.components_changed.connect(self._on_components_changed)
 
     self._current_indentation = _get_license_indentation()
     ProjectSettings.settings_changed.connect(self._on_project_settings_changed)
@@ -85,9 +84,7 @@ func _flush_save() -> bool:
         return true
     if self._current_file == "":
         return true
-    if !is_instance_valid(self._li):
-        return false
-    var err: Error = Licenses.save(self._li.components(), self._current_file, self._current_indentation)
+    var err: Error = Licenses.save(LicensesInterface.components(), self._current_file, self._current_indentation)
     if err != OK:
         self._dirty = true
         self._set_error("Failed to save license catalog '%s': %s (%s)" % [self._current_file, error_string(err), str(err)])
@@ -102,7 +99,7 @@ func _load_catalog(path: String) -> void:
     if resolved_path != self._current_file && !self.flush_pending_save():
         return
     self._loading = true
-    var res: Licenses.LoadResult = self._li.load_licenses(resolved_path)
+    var res: Licenses.LoadResult = LicensesInterface.load_licenses(resolved_path)
     self._loading = false
     if res.err_msg != "":
         self._set_error(res.err_msg)
@@ -127,7 +124,7 @@ func _on_use_as_project_catalog_requested() -> void:
         return
     if !self.flush_pending_save():
         return
-    self._li.set_cfg_path(self._current_file)
+    LicensesInterface.set_cfg_path(self._current_file)
     var err: Error = ProjectSettings.save()
     if err != OK:
         self._set_error("Failed to save project settings: " + error_string(err))
@@ -147,29 +144,29 @@ func _on_component_selected(comp: Component) -> void:
 func _on_component_added(comp: Component) -> void:
     if comp == null:
         return
-    if self._li.components().has(comp):
-        self._li.sort_custom(Licenses.compare_components_ascending)
+    if LicensesInterface.components().has(comp):
+        LicensesInterface.sort_custom(Licenses.compare_components_ascending)
         self._selected_component = comp
         self._sync_selection()
-        self._li.emit_components_changed()
+        LicensesInterface.emit_components_changed()
         return
-    self._li.add_component(comp)
-    self._li.sort_custom(Licenses.compare_components_ascending)
+    LicensesInterface.add_component(comp)
+    LicensesInterface.sort_custom(Licenses.compare_components_ascending)
     self._selected_component = comp
     self._sync_selection()
-    self._li.emit_components_changed()
+    LicensesInterface.emit_components_changed()
 
 func _on_component_removed(comp: Component) -> void:
     if comp == null:
         return
-    if !self._li.components().has(comp):
+    if !LicensesInterface.components().has(comp):
         return
-    self._li.remove_component(comp)
-    self._li.sort_custom(Licenses.compare_components_ascending)
+    LicensesInterface.remove_component(comp)
+    LicensesInterface.sort_custom(Licenses.compare_components_ascending)
     if comp == self._selected_component:
         self._selected_component = null
         self._sync_selection()
-    self._li.emit_components_changed()
+    LicensesInterface.emit_components_changed()
 
 func _on_component_duplicate_requested(comp: Component) -> void:
     if comp == null:
@@ -182,7 +179,7 @@ func _on_component_duplicate_requested(comp: Component) -> void:
 func _on_component_edited(comp: Component) -> void:
     if comp == null:
         return
-    self._li.sort_custom(Licenses.compare_components_ascending)
+    LicensesInterface.sort_custom(Licenses.compare_components_ascending)
     self._dirty = true
     self._flush_save()
     self._schedule_components_changed()
@@ -198,7 +195,7 @@ func _emit_components_changed() -> void:
         return
     self._emit_scheduled = false
     self._skip_component_refresh = true
-    self._li.emit_components_changed()
+    LicensesInterface.emit_components_changed()
 
 func _on_components_changed() -> void:
     if self._loading:
@@ -247,7 +244,7 @@ func _on_project_settings_changed() -> void:
     self._current_indentation = cur_indentation
     if self._current_file == "" || self._loading:
         return
-    var err: Error = Licenses.save(self._li.components(), self._current_file, self._current_indentation)
+    var err: Error = Licenses.save(LicensesInterface.components(), self._current_file, self._current_indentation)
     if err != OK:
         self._dirty = true
         self._set_error("Failed to save license catalog '%s': %s (%s)" % [self._current_file, error_string(err), str(err)])

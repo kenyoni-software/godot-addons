@@ -43,36 +43,38 @@ class AddonInfo:
         self.name = name_
         self.cfg_path = cfg_path_
 
-var _editor_dock: EditorDockScript
+static var _interface = null
 
-var _components: Array[Component] = []
-var _last_load_error: String = ""
+static var _editor_dock: EditorDockScript
+
+static var _components: Array[Component] = []
+static var _last_load_error: String = ""
 ## Internal testing hook: when false, cfg path changes stay in memory.
-var persist_project_settings: bool = true
+static var persist_project_settings: bool = true
 
-func set_editor_dock(editor_dock: EditorDockScript) -> void:
-    self._editor_dock = editor_dock
+static func set_editor_dock(editor_dock: EditorDockScript) -> void:
+    _editor_dock = editor_dock
 
-func show_dock(show_comp: Component = null) -> void:
+static func show_dock(show_comp: Component = null) -> void:
     if show_comp != null:
-        self._editor_dock.show_component(show_comp)
-    self._editor_dock.make_visible()
+        _editor_dock.show_component(show_comp)
+    _editor_dock.make_visible()
 
-func load_licenses(license_path: String) -> Licenses.LoadResult:
+static func load_licenses(license_path: String) -> Licenses.LoadResult:
     var resolved_path: String = ResourceUID.ensure_path(license_path).simplify_path()
     var res: Licenses.LoadResult = Licenses.load(resolved_path)
     if res.err_msg != "":
-        self._last_load_error = res.err_msg
+        _last_load_error = res.err_msg
         return res
 
-    self._components = res.components
-    self.sort_custom(Licenses.compare_components_ascending)
-    self._last_load_error = ""
-    self.emit_components_changed()
+    _components = res.components
+    sort_custom(Licenses.compare_components_ascending)
+    _last_load_error = ""
+    emit_components_changed()
     return res
 
-func get_last_load_error() -> String:
-    return self._last_load_error
+static func get_last_load_error() -> String:
+    return _last_load_error
 
 static func get_license_warning_state(license: Component.License) -> int:
     if license == null:
@@ -110,112 +112,90 @@ static func get_path_warning_state(path: String) -> int:
         return Warn.State.NONE
     return Warn.State.ERROR
 
-static func _warning_state_from_counts(warning_count: int, error_count: int) -> int:
-    var state: int = Warn.State.NONE
-    if warning_count > error_count:
-        state = state | Warn.State.WARNING
-    if error_count > 0:
-        state = state | Warn.State.ERROR
-    return state
+static func emit_components_changed() -> void:
+    _interface.components_changed.emit()
 
-static func _is_missing_res_file(file_path: String) -> bool:
-    if file_path == "":
-        return false
-    var resolved_path: String = PathUtils.resolve_res_path(file_path)
-    return resolved_path != "" && !FileAccess.file_exists(resolved_path)
-
-static func _is_missing_res_path(path: String) -> bool:
-    if path == "":
-        return false
-    var resolved_path: String = PathUtils.resolve_res_path(path)
-    if resolved_path == "":
-        return false
-    return !(FileAccess.file_exists(resolved_path) || DirAccess.dir_exists_absolute(resolved_path))
-
-func emit_components_changed() -> void:
-    self.components_changed.emit()
-
-func set_cfg_path(new_path: String) -> void:
+static func set_cfg_path(new_path: String) -> void:
     var resolved_path: String = ResourceUID.ensure_path(new_path).simplify_path()
-    if self.persist_project_settings:
+    if persist_project_settings:
         Licenses.set_license_data_filepath(resolved_path)
     else:
         ProjectSettings.set_setting(Licenses.CFG_KEY_DATA_FILE, resolved_path)
-    self.cfg_path_changed.emit(resolved_path)
+    _interface.cfg_path_changed.emit(resolved_path)
 
-func add_component(component: Component) -> void:
-    self._components.append(component)
-    self._components.sort_custom(Licenses.compare_components_ascending)
+static func add_component(component: Component) -> void:
+    _components.append(component)
+    _components.sort_custom(Licenses.compare_components_ascending)
 
-func components() -> Array[Component]:
-    return self._components
+static func components() -> Array[Component]:
+    return _components
 
-func get_at(idx: int) -> Component:
-    return self._components[idx]
+static func get_at(idx: int) -> Component:
+    return _components[idx]
 
-func remove_at(idx: int) -> void:
-    self._components.remove_at(idx)
+static func remove_at(idx: int) -> void:
+    _components.remove_at(idx)
 
-func remove_component(component: Component) -> void:
-    var idx: int = self._components.find(component)
+static func remove_component(component: Component) -> void:
+    var idx: int = _components.find(component)
     if idx == -1:
         return
-    self.remove_at(idx)
+    remove_at(idx)
 
-func sort_custom(fn: Callable) -> void:
-    self._components.sort_custom(fn)
+static func sort_custom(fn: Callable) -> void:
+    _components.sort_custom(fn)
 
-func count() -> int:
-    return len(self._components)
+static func count() -> int:
+    return len(_components)
 
-func find_by_id(id: String) -> Component:
+static func find_by_id(id: String) -> Component:
     if id == "":
         return null
-    for comp: Component in self._components:
+    for comp: Component in _components:
         if comp.id == id:
             return comp
     return null
 
-func get_components_in_path(path: String) -> Array[Component]:
+static func get_components_in_path(path: String) -> Array[Component]:
     var res: Array[Component] = []
     var resolved_path: String = PathUtils.resolve_res_path(path)
     if resolved_path == "":
         return res
-    for comp: Component in self._components:
+    for comp: Component in _components:
         for idx: int in range(comp.paths.size()):
             if PathUtils.overlaps(comp.paths[idx], resolved_path):
                 res.append(comp)
                 break
     return res
 
-func rename_category(old_category: String, new_name: String) -> bool:
+static func rename_category(old_category: String, new_name: String) -> bool:
     if new_name == old_category:
         return false
     var changed: bool = false
-    for comp: Component in self._components:
+    for comp: Component in _components:
         if comp.category == old_category:
             comp.category = new_name
             changed = true
     if changed:
-        self.sort_custom(Licenses.compare_components_ascending)
-        self.emit_components_changed()
+        sort_custom(Licenses.compare_components_ascending)
+        emit_components_changed()
     return changed
 
 ## Scans recursively for addon plugin.cfg files.
-func get_addon_paths(path: String = "res://addons/") -> PackedStringArray:
+static func get_addon_paths(path: String = "res://addons/") -> PackedStringArray:
     var plugin_paths: PackedStringArray = []
     for dir: String in DirAccess.get_directories_at(path):
         var plugin_path: String = path.path_join(dir)
         var cfg_path: String = plugin_path.path_join("plugin.cfg")
         if FileAccess.file_exists(cfg_path):
             plugin_paths.append(ResourceUID.ensure_path(cfg_path).simplify_path())
-        plugin_paths.append_array(self.get_addon_paths(plugin_path))
+        plugin_paths.append_array(get_addon_paths(plugin_path))
     return plugin_paths
 
-func get_addons(path: String = "res://addons/") -> Array[AddonInfo]:
+static func get_addons(path: String = "res://addons/") -> Array[AddonInfo]:
     var addons: Array[AddonInfo] = []
-    for cfg_path: String in self.get_addon_paths(path):
-        var cfg: Dictionary = self.get_addon_config(cfg_path)
+    for cfg_path: String in get_addon_paths(path):
+        var cfg: Dictionary = get_addon_config(cfg_path)
         if !cfg.has("plugin") || typeof(cfg["plugin"]) != TYPE_DICTIONARY:
             push_warning("Addon at " + cfg_path + " has no plugin section, skipping...")
             continue
@@ -230,7 +210,7 @@ func get_addons(path: String = "res://addons/") -> Array[AddonInfo]:
     )
     return addons
 
-func get_addon_config(path: String) -> Dictionary:
+static func get_addon_config(path: String) -> Dictionary:
     var resolved_path: String = ResourceUID.ensure_path(path).simplify_path()
     var config: ConfigFile = ConfigFile.new()
     var err: int = config.load(resolved_path)
@@ -265,8 +245,8 @@ static func get_addon_id(cfg_path: String, plugin_data: Dictionary = {}) -> Stri
         return ""
     return addon_dir.get_file()
 
-## Looks for License.md / License.txt files in the addon directory.
-static func find_addon_license_file(addon_dir: String) -> String:
+## Looks for license files in the addon directory.
+static func find_license_file(addon_dir: String) -> String:
     var resolved_dir: String = resolve_addon_dir(addon_dir)
     if resolved_dir == "" || !DirAccess.dir_exists_absolute(resolved_dir):
         return ""
@@ -283,26 +263,26 @@ static func find_addon_license_file(addon_dir: String) -> String:
             return resolved_dir.path_join(str(files_by_lower[candidate])).simplify_path()
     return ""
 
-func find_addon_component(cfg_path: String) -> Component:
+static func find_addon_component(cfg_path: String) -> Component:
     var addon_dir: String = resolve_addon_dir(cfg_path)
     if addon_dir == "":
         return null
-    for component: Component in self._components:
+    for component: Component in _components:
         for path: String in component.paths:
             if PathUtils.equals(path, addon_dir):
                 return component
     return null
 
-func get_addon_component(cfg_path: String) -> Component:
-    return self.find_addon_component(cfg_path)
+static func get_addon_component(cfg_path: String) -> Component:
+    return find_addon_component(cfg_path)
 
-func _get_addon_config_for_component(cfg_path: String) -> Dictionary:
+static func _get_addon_config_for_component(cfg_path: String) -> Dictionary:
     var resolved_cfg_path: String = PathUtils.resolve_res_path(cfg_path)
     if resolved_cfg_path == "" || resolved_cfg_path.get_file() != "plugin.cfg":
         return {}
-    return self.get_addon_config(resolved_cfg_path)
+    return get_addon_config(resolved_cfg_path)
 
-func _validate_addon_config(cfg: Dictionary, cfg_path: String) -> Dictionary:
+static func _validate_addon_config(cfg: Dictionary, cfg_path: String) -> Dictionary:
     if !cfg.has("plugin") || typeof(cfg["plugin"]) != TYPE_DICTIONARY:
         push_warning("Addon at " + cfg_path + " has no plugin section, skipping...")
         return {}
@@ -313,7 +293,7 @@ func _validate_addon_config(cfg: Dictionary, cfg_path: String) -> Dictionary:
         return {}
     return plugin_data
 
-func _apply_addon_license(component: Component, plugin_data: Dictionary, addon_dir: String, is_update: bool) -> void:
+static func _apply_addon_license(component: Component, plugin_data: Dictionary, addon_dir: String, is_update: bool) -> void:
     var license_value: String = str(plugin_data.get("license", ""))
     var has_license_entry: bool = plugin_data.has("license") if is_update else true
     var license: Component.License = null
@@ -327,7 +307,7 @@ func _apply_addon_license(component: Component, plugin_data: Dictionary, addon_d
         var known_identifier: String = str(KNOWN_LICENSE_IDENTIFIERS.get(license_value.strip_edges().to_lower(), ""))
         if known_identifier != "":
             license.identifier = known_identifier
-    var license_file: String = find_addon_license_file(addon_dir)
+    var license_file: String = find_license_file(addon_dir)
     if license_file != "":
         if license == null:
             for existing: Component.License in component.licenses:
@@ -342,7 +322,7 @@ func _apply_addon_license(component: Component, plugin_data: Dictionary, addon_d
         license.file = license_file
         license.text = ""
 
-func _apply_addon_to_component(component: Component, cfg_path: String, plugin_data: Dictionary, is_update: bool) -> void:
+static func _apply_addon_to_component(component: Component, cfg_path: String, plugin_data: Dictionary, is_update: bool) -> void:
     var addon_dir: String = resolve_addon_dir(cfg_path)
     var plugin_name: String = str(plugin_data.get("name", ""))
     if is_update:
@@ -358,7 +338,7 @@ func _apply_addon_to_component(component: Component, cfg_path: String, plugin_da
                     component.copyright.append(update_author)
                 else:
                     component.copyright[0] = update_author
-        self._apply_addon_license(component, plugin_data, addon_dir, true)
+        _apply_addon_license(component, plugin_data, addon_dir, true)
         return
 
     component.id = get_addon_id(cfg_path, plugin_data)
@@ -368,36 +348,25 @@ func _apply_addon_to_component(component: Component, cfg_path: String, plugin_da
     if author.strip_edges() != "":
         component.copyright.append(author)
     component.version = str(plugin_data.get("version", ""))
-    self._apply_addon_license(component, plugin_data, addon_dir, false)
+    _apply_addon_license(component, plugin_data, addon_dir, false)
     component.paths.append(addon_dir)
 
-func create_component_from_addon(cfg_path: String) -> Component:
+static func create_component_from_addon(cfg_path: String) -> Component:
     var resolved_cfg_path: String = PathUtils.resolve_res_path(cfg_path)
     if resolved_cfg_path == "":
         return null
-    var cfg: Dictionary = self.get_addon_config(resolved_cfg_path)
+    var cfg: Dictionary = get_addon_config(resolved_cfg_path)
     if cfg.is_empty():
         return null
-    var plugin_data: Dictionary = self._validate_addon_config(cfg, resolved_cfg_path)
+    var plugin_data: Dictionary = _validate_addon_config(cfg, resolved_cfg_path)
     if plugin_data.is_empty():
         return null
     var component: Component = Component.new()
-    self._apply_addon_to_component(component, resolved_cfg_path, plugin_data, false)
+    _apply_addon_to_component(component, resolved_cfg_path, plugin_data, false)
     return component
 
 ## Updates an existing addon component from plugin.cfg. The component identifier is kept unchanged.
-## Supports both update_component_from_addon(component, cfg_path) and (cfg_path, component = null).
-func update_component_from_addon(arg1: Variant, arg2: Variant = null) -> Component:
-    var cfg_path: String = ""
-    var component: Component = null
-    if arg1 is Component:
-        component = arg1
-        if arg2 != null:
-            cfg_path = str(arg2)
-    else:
-        cfg_path = str(arg1)
-        if arg2 is Component:
-            component = arg2
+static func update_component_from_addon(cfg_path: String, component: Component = null) -> Component:
     if cfg_path == "" && component != null:
         for path: String in component.paths:
             var candidate_cfg: String = resolve_addon_dir(path).path_join("plugin.cfg").simplify_path()
@@ -410,25 +379,25 @@ func update_component_from_addon(arg1: Variant, arg2: Variant = null) -> Compone
     if resolved_cfg_path == "":
         return null
     if component == null:
-        component = self.find_addon_component(resolved_cfg_path)
+        component = find_addon_component(resolved_cfg_path)
     if component == null:
         return null
-    var cfg: Dictionary = self.get_addon_config(resolved_cfg_path)
+    var cfg: Dictionary = get_addon_config(resolved_cfg_path)
     if cfg.is_empty():
         return null
-    var plugin_data: Dictionary = self._validate_addon_config(cfg, resolved_cfg_path)
+    var plugin_data: Dictionary = _validate_addon_config(cfg, resolved_cfg_path)
     if plugin_data.is_empty():
         return null
-    self._apply_addon_to_component(component, resolved_cfg_path, plugin_data, true)
+    _apply_addon_to_component(component, resolved_cfg_path, plugin_data, true)
     return component
 
-func create_or_update_component_from_addon(cfg_path: String) -> Component:
-    var existing: Component = self.find_addon_component(cfg_path)
+static func create_or_update_component_from_addon(cfg_path: String) -> Component:
+    var existing: Component = find_addon_component(cfg_path)
     if existing != null:
-        return self.update_component_from_addon(existing, cfg_path)
-    return self.create_component_from_addon(cfg_path)
+        return update_component_from_addon(cfg_path, existing)
+    return create_component_from_addon(cfg_path)
 
-func get_engine_component_names() -> PackedStringArray:
+static func get_engine_component_names() -> PackedStringArray:
     var names: PackedStringArray = []
     for info: Dictionary in Engine.get_copyright_info():
         var info_name: String = str(info.get("name", ""))
@@ -436,10 +405,10 @@ func get_engine_component_names() -> PackedStringArray:
             names.append(info_name)
     return names
 
-func get_engine_components() -> Array[Component]:
+static func get_engine_components() -> Array[Component]:
     return Licenses.get_engine_components()
 
-func create_component_from_engine(engine_name: String) -> Component:
+static func create_component_from_engine(engine_name: String) -> Component:
     var component: Component = Licenses.get_engine_component(engine_name)
     if component == null:
         return null
@@ -455,6 +424,7 @@ static func create_interface() -> Node:
     var existing: Node = root.get_node_or_null("kenyoni_license_manager_interface")
     if existing != null:
         if is_instance_valid(existing) && !existing.is_queued_for_deletion():
+            _interface = existing
             return existing
         root.remove_child(existing)
         if is_instance_valid(existing) && !existing.is_queued_for_deletion():
@@ -463,27 +433,42 @@ static func create_interface() -> Node:
     li.name = "kenyoni_license_manager_interface"
     # EditorInterface.get_base_control() is not used to avoid dependency on Godot editor
     root.add_child(li)
+    _interface = li
+    _editor_dock = null
+    _components = []
+    _last_load_error = ""
+    persist_project_settings = true
     return li
-
-static func get_interface():
-    var tree: SceneTree = Engine.get_main_loop() as SceneTree
-    if tree == null:
-        push_error("LicensesInterface: could not access the SceneTree")
-        return null
-    var node: Node = tree.get_root().get_node_or_null("kenyoni_license_manager_interface")
-    if !is_instance_valid(node):
-        push_error("LicensesInterface: interface node 'kenyoni_license_manager_interface' is missing")
-        return null
-    return node
 
 static func remove_interface() -> void:
     var tree: SceneTree = Engine.get_main_loop() as SceneTree
-    if tree == null:
-        return
-    var root: Window = tree.get_root()
-    var node: Node = root.get_node_or_null("kenyoni_license_manager_interface")
-    if !is_instance_valid(node):
-        return
-    root.remove_child(node)
-    if !node.is_queued_for_deletion():
-        node.free()
+    if tree != null:
+        var root: Window = tree.get_root()
+        var node: Node = root.get_node_or_null("kenyoni_license_manager_interface")
+        if is_instance_valid(node):
+            root.remove_child(node)
+            if !node.is_queued_for_deletion():
+                node.free()
+    _interface = null
+
+static func _warning_state_from_counts(warning_count: int, error_count: int) -> int:
+    var state: int = Warn.State.NONE
+    if warning_count > error_count:
+        state = state | Warn.State.WARNING
+    if error_count > 0:
+        state = state | Warn.State.ERROR
+    return state
+
+static func _is_missing_res_file(file_path: String) -> bool:
+    if file_path == "":
+        return false
+    var resolved_path: String = PathUtils.resolve_res_path(file_path)
+    return resolved_path != "" && !FileAccess.file_exists(resolved_path)
+
+static func _is_missing_res_path(path: String) -> bool:
+    if path == "":
+        return false
+    var resolved_path: String = PathUtils.resolve_res_path(path)
+    if resolved_path == "":
+        return false
+    return !(FileAccess.file_exists(resolved_path) || DirAccess.dir_exists_absolute(resolved_path))
