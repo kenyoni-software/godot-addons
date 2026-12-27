@@ -237,9 +237,9 @@ static func get_addon_id(cfg_path: String, plugin_data: Dictionary = {}) -> Stri
         return ""
     return addon_dir.get_file()
 
-## Looks for license files in the addon directory.
-static func find_license_file(addon_dir: String) -> String:
-    var resolved_dir: String = resolve_addon_dir(addon_dir)
+## Looks for license files directly in a directory.
+static func find_license_file(dir: String) -> String:
+    var resolved_dir: String = PathUtils.resolve_res_path(dir)
     if resolved_dir == "" || !DirAccess.dir_exists_absolute(resolved_dir):
         return ""
     var files: PackedStringArray = DirAccess.get_files_at(resolved_dir)
@@ -288,7 +288,7 @@ static func _apply_addon_license(component: Component, plugin_data: Dictionary, 
             license = component.licenses[0]
         license.name = license_value
         license.identifier = str(KNOWN_LICENSE_IDENTIFIERS.get(license_value.strip_edges().to_lower(), ""))
-    var license_file: String = find_license_file(addon_dir)
+    var license_file: String = find_license_file(resolve_addon_dir(addon_dir))
     if license_file != "":
         if license == null:
             for existing: Component.License in component.licenses:
@@ -298,8 +298,6 @@ static func _apply_addon_license(component: Component, plugin_data: Dictionary, 
             if license == null:
                 license = Component.License.new()
                 component.licenses.append(license)
-        if license.name.strip_edges() == "":
-            license.name = license_file.get_file().get_basename()
         license.file = license_file
         license.text = ""
 

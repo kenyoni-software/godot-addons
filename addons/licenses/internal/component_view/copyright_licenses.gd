@@ -4,6 +4,7 @@ extends VBoxContainer
 const Component := preload("res://addons/licenses/component.gd")
 const Warn := preload("res://addons/licenses/internal/utils/warn.gd")
 const LicensesInterface := preload("res://addons/licenses/internal/plugin/licenses_interface.gd")
+const PathUtils := preload("res://addons/licenses/internal/path_utils.gd")
 const LineEditItem := preload("res://addons/licenses/internal/component_view/line_edit_item.gd")
 const LineEditItemScene: PackedScene = preload("res://addons/licenses/internal/component_view/line_edit_item.tscn")
 const LicenseItem := preload("res://addons/licenses/internal/component_view/license_item.gd")
@@ -15,6 +16,7 @@ signal component_edited(component: Component)
 @export var _copyright_items: VBoxContainer
 @export var _add_license_button: Button
 @export var _license_items: VBoxContainer
+@export var _license_suggestions: MenuButton
 @export var _copyright_warn: Warn
 @export var _license_warn: Warn
 
@@ -30,6 +32,7 @@ func _ready() -> void:
     self._add_license_button.icon = self.get_theme_icon(&"Add", &"EditorIcons")
     self._add_copyright_button.pressed.connect(self._on_add_copyright_pressed)
     self._add_license_button.pressed.connect(self._on_add_license_pressed)
+    self._license_suggestions.get_popup().id_pressed.connect(self._on_license_suggestion_pressed)
 
 func refresh() -> void:
     self._updating = true
@@ -41,9 +44,11 @@ func refresh() -> void:
             self._add_copyright_item(copyright_text)
         for license: Component.License in self._component.licenses:
             self._add_license_item(license)
+        self._refresh_license_suggestions()
     else:
         self._add_copyright_button.visible = false
         self._add_license_button.visible = false
+        self._clear_license_suggestions()
     self._update_section_warnings()
     self._updating = false
 
@@ -151,6 +156,60 @@ func _on_copyright_remove(item: LineEditItem) -> void:
     self._update_section_warnings()
     self.component_edited.emit(self._component)
 
+func _clear_license_suggestions() -> void:
+    self._license_suggestions.get_popup().clear()
+    self._license_suggestions.visible = false
+
+func _refresh_license_suggestions() -> void:
+    self._clear_license_suggestions()
+    if self._component == null || self._component.readonly:
+        return
+    var suggestions: PackedStringArray = self._get_license_suggestions()
+    if suggestions.is_empty():
+        return
+    var menu: PopupMenu = self._license_suggestions.get_popup()
+    for idx: int in range(suggestions.size()):
+        var path: String = suggestions[idx]
+        menu.add_item(path, idx)
+        menu.set_item_metadata(idx, path)
+    self._license_suggestions.visible = true
+
+func _get_license_suggestions() -> PackedStringArray:
+    var suggestions: PackedStringArray = []
+    if self._component == null:
+        return suggestions
+    for path: String in self._component.paths:
+        var resolved_path: String = PathUtils.resolve_res_path(path)
+        if resolved_path == "" || !DirAccess.dir_exists_absolute(resolved_path):
+            continue
+        var license_file: String = LicensesInterface.find_license_file(resolved_path)
+        if license_file == "" || suggestions.has(license_file):
+            continue
+        var already_used: bool = false
+        for license: Component.License in self._component.licenses:
+            if PathUtils.equals(license.file, license_file):
+                already_used = true
+                break
+        if already_used:
+            continue
+        suggestions.append(license_file)
+    return suggestions
+
+func _on_license_suggestion_pressed(id: int) -> void:
+    if self._component == null || self._component.readonly:
+        return
+    var metadata: Variant = self._license_suggestions.get_popup().get_item_metadata(id)
+    if typeof(metadata) != TYPE_STRING:
+        return
+    var file_path: String = metadata
+    var license: Component.License = Component.License.new()
+    license.file = file_path
+    self._component.licenses.append(license)
+    self._add_license_item(license)
+    self._refresh_license_suggestions()
+    self._update_section_warnings()
+    self.component_edited.emit(self._component)
+
 func _on_add_license_pressed() -> void:
     if self._component == null || self._component.readonly:
         return
@@ -163,6 +222,7 @@ func _on_add_license_pressed() -> void:
 func _on_license_changed() -> void:
     if self._updating || self._component == null || self._component.readonly:
         return
+    self._refresh_license_suggestions()
     self._update_section_warnings()
     self.component_edited.emit(self._component)
 
@@ -175,5 +235,6 @@ func _on_license_remove(item: LicenseItem) -> void:
     self._component.licenses.remove_at(index)
     self._license_items.remove_child(item)
     item.queue_free()
+    self._refresh_license_suggestions()
     self._update_section_warnings()
     self.component_edited.emit(self._component)
