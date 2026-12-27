@@ -278,7 +278,7 @@ static func find_addon_license_file(addon_dir: String) -> String:
         var lower_name: String = file_name.to_lower()
         if !files_by_lower.has(lower_name):
             files_by_lower[lower_name] = file_name
-    for candidate: String in ["license.md", "license.txt"]:
+    for candidate: String in ["license", "license.md", "license.txt"]:
         if files_by_lower.has(candidate):
             return resolved_dir.path_join(str(files_by_lower[candidate])).simplify_path()
     return ""
