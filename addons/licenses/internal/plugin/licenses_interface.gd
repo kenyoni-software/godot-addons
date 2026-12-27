@@ -286,8 +286,8 @@ static func _apply_addon_license(component: Component, plugin_data: Dictionary, 
             component.licenses.append(license)
         else:
             license = component.licenses[0]
-        license.name = license_value
-        license.identifier = str(KNOWN_LICENSE_IDENTIFIERS.get(license_value.strip_edges().to_lower(), ""))
+        var identifier: String = license_value.strip_edges()
+        license.identifier = str(KNOWN_LICENSE_IDENTIFIERS.get(identifier.to_lower(), identifier))
     var license_file: String = find_license_file(resolve_addon_dir(addon_dir))
     if license_file != "":
         if license == null:

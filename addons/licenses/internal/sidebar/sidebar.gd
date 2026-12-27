@@ -28,6 +28,8 @@ var _updating_categories: bool = false
 var _collapsed_categories: Dictionary = {}
 
 func _ready() -> void:
+    self._filter.right_icon = self.get_theme_icon(&"Search", &"EditorIcons")
+
     self._categories.item_selected.connect(self._on_category_selected)
     self._filter.text_changed_debounced.connect(self._on_filter_changed)
     self._toolbar.add_component.connect(self._on_toolbar_add_component)

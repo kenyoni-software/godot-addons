@@ -88,6 +88,6 @@ size_flags_vertical = 0
 text = "Description"
 
 [node name="description_edit" type="TextEdit" parent="." unique_id=1861312533]
-custom_maximum_size = Vector2(-1, 200)
+custom_maximum_size = Vector2(-1, 400)
 layout_mode = 2
 scroll_fit_content_height = true

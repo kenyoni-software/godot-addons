@@ -24,8 +24,9 @@ layout_mode = 2
 
 [node name="filter" type="LineEdit" parent="v_box_container" unique_id=1332013647]
 layout_mode = 2
-script = ExtResource("3_a7vrx")
 placeholder_text = "Filter Components"
+clear_button_enabled = true
+script = ExtResource("3_a7vrx")
 
 [node name="categories" type="OptionButton" parent="v_box_container" unique_id=189219497]
 layout_mode = 2
