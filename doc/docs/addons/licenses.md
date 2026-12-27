@@ -61,6 +61,7 @@ Providing static utility and static functions to save and load licenses.
 :     Get all engine components.
 
 {{ kny:godot Array }}[[Component](#component)] get_required_engine_components() static {: .kny-mono-font }
+:     DEPRECATED: Use `get_engine_components` instead.
 :     Get engine components which are marked as required to mention.
 
 [Error](https://docs.godotengine.org/en/stable/classes/class_%40globalscope.html#enum-globalscope-error) save(components: {{ kny:godot Array }}[[Component](#component)], file_path: {{ kny:godot String }}, indent: {{ kny:godot String }}="") -> static {: .kny-mono-font }

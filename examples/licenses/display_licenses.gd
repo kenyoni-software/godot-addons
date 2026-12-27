@@ -19,7 +19,7 @@ func _ready() -> void:
         return
     var components: Array[Component] = res.components
     # add engine licenses
-    components.append_array(Licenses.get_required_engine_components())
+    components.append_array(Licenses.get_engine_components())
     # sort licenses by category and name ascending
     # if you want the engine license in front of all other, append them in front after sorting
     components.sort_custom(Licenses.new().compare_components_ascending)

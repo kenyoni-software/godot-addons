@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://b62bc0rxikxil"]
+
+[ext_resource type="Script" uid="uid://bwisse0wl2rgc" path="res://addons/licenses/internal/sidebar/category_item.gd" id="1_bacls"]
+[ext_resource type="Script" uid="uid://7cckc8ssby4a" path="res://addons/licenses/internal/sidebar/expand_button.gd" id="2_p8gfr"]
+
+[node name="category_item" type="VBoxContainer" unique_id=1941339116 node_paths=PackedStringArray("_category_edit", "_count_label", "_expand_button", "_items")]
+script = ExtResource("1_bacls")
+_category_edit = NodePath("header/category")
+_count_label = NodePath("header/count")
+_expand_button = NodePath("header/expand")
+_items = NodePath("items")
+
+[node name="header" type="HBoxContainer" parent="." unique_id=1273549362]
+layout_mode = 2
+
+[node name="category" type="LineEdit" parent="header" unique_id=1501076286]
+layout_mode = 2
+size_flags_horizontal = 19
+flat = true
+
+[node name="count" type="Label" parent="header" unique_id=1359422524]
+layout_mode = 2
+
+[node name="expand" type="Button" parent="header" unique_id=980064530]
+layout_mode = 2
+toggle_mode = true
+button_pressed = true
+flat = true
+script = ExtResource("2_p8gfr")
+
+[node name="items" type="VBoxContainer" parent="." unique_id=1831996268]
+layout_mode = 2

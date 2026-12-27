@@ -1,0 +1,93 @@
+[gd_scene format=3 uid="uid://c08155i3ivflr"]
+
+[ext_resource type="Script" uid="uid://kns8pehr8tye" path="res://addons/licenses/internal/component_view/metadata.gd" id="1_k7v4b"]
+[ext_resource type="PackedScene" uid="uid://buc05hi2yis8x" path="res://addons/licenses/internal/component_view/item_key.tscn" id="2_4j5ek"]
+
+[node name="metadata" type="GridContainer" unique_id=208116846 node_paths=PackedStringArray("_identifier_key", "_identifier_edit", "_name_key", "_name_edit", "_category_key", "_category_edit", "_version_key", "_version_edit", "_contact_key", "_contact_edit", "_website_key", "_website_edit", "_open_website_button", "_description_key", "_description_edit")]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 10
+columns = 2
+script = ExtResource("1_k7v4b")
+_identifier_key = NodePath("identifier_key")
+_identifier_edit = NodePath("id_edit")
+_name_key = NodePath("name_key")
+_name_edit = NodePath("name_edit")
+_category_key = NodePath("category_key")
+_category_edit = NodePath("category_edit")
+_version_key = NodePath("version_key")
+_version_edit = NodePath("version_edit")
+_contact_key = NodePath("contact_key")
+_contact_edit = NodePath("contact_edit")
+_website_key = NodePath("website_key")
+_website_edit = NodePath("h_box_container/website_edit")
+_open_website_button = NodePath("h_box_container/open_website")
+_description_key = NodePath("description_key")
+_description_edit = NodePath("description_edit")
+metadata/_tab_index = 0
+
+[node name="identifier_key" parent="." unique_id=1313430526 instance=ExtResource("2_4j5ek")]
+layout_mode = 2
+text = "Identifier"
+
+[node name="id_edit" type="LineEdit" parent="." unique_id=1488710455]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="name_key" parent="." unique_id=2043906782 instance=ExtResource("2_4j5ek")]
+layout_mode = 2
+text = "Name"
+
+[node name="name_edit" type="LineEdit" parent="." unique_id=1287148566]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="category_key" parent="." unique_id=437971205 instance=ExtResource("2_4j5ek")]
+layout_mode = 2
+text = "Category"
+
+[node name="category_edit" type="LineEdit" parent="." unique_id=364422202]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="version_key" parent="." unique_id=668040500 instance=ExtResource("2_4j5ek")]
+layout_mode = 2
+text = "Version"
+
+[node name="version_edit" type="LineEdit" parent="." unique_id=1019269596]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="contact_key" parent="." unique_id=317471379 instance=ExtResource("2_4j5ek")]
+layout_mode = 2
+text = "Contact"
+
+[node name="contact_edit" type="LineEdit" parent="." unique_id=590826934]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="website_key" parent="." unique_id=1076037488 instance=ExtResource("2_4j5ek")]
+layout_mode = 2
+text = "Website"
+
+[node name="h_box_container" type="HBoxContainer" parent="." unique_id=1809090117]
+layout_mode = 2
+
+[node name="website_edit" type="LineEdit" parent="h_box_container" unique_id=1743704933]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="open_website" type="Button" parent="h_box_container" unique_id=245063563]
+layout_mode = 2
+tooltip_text = "Open website"
+
+[node name="description_key" parent="." unique_id=1545644984 instance=ExtResource("2_4j5ek")]
+layout_mode = 2
+size_flags_vertical = 0
+text = "Description"
+
+[node name="description_edit" type="TextEdit" parent="." unique_id=1861312533]
+custom_maximum_size = Vector2(-1, 200)
+layout_mode = 2
+scroll_fit_content_height = true

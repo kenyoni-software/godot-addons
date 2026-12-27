@@ -1,0 +1,66 @@
+[gd_scene format=3 uid="uid://jqipeebpqbwa"]
+
+[ext_resource type="Script" uid="uid://dgcbowfgm2mx4" path="res://addons/licenses/internal/component_view/copyright_licenses.gd" id="1_f2ubs"]
+[ext_resource type="PackedScene" uid="uid://cbhx473x4lul7" path="res://addons/licenses/internal/utils/warn.tscn" id="2_warnl"]
+
+[node name="copyright_licenses" type="VBoxContainer" unique_id=1060782313 node_paths=PackedStringArray("_add_copyright_button", "_copyright_items", "_add_license_button", "_license_items", "_copyright_warn", "_license_warn")]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1_f2ubs")
+_add_copyright_button = NodePath("copyright_header/add_copyright")
+_copyright_items = NodePath("copyright_items")
+_add_license_button = NodePath("licenses_header/add_license")
+_license_items = NodePath("license_items")
+_copyright_warn = NodePath("copyright_header/warn")
+_license_warn = NodePath("licenses_header/warn")
+metadata/_tab_index = 2
+
+[node name="copyright_header" type="HBoxContainer" parent="." unique_id=620165599]
+layout_mode = 2
+
+[node name="warn" parent="copyright_header" unique_id=876076346 instance=ExtResource("2_warnl")]
+visible = false
+layout_mode = 2
+
+[node name="label" type="Label" parent="copyright_header" unique_id=1854888840]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Copyright"
+
+[node name="add_copyright" type="Button" parent="copyright_header" unique_id=876076347]
+layout_mode = 2
+tooltip_text = "Add copyright"
+
+[node name="spacer" type="Control" parent="." unique_id=632092709]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+
+[node name="copyright_items" type="VBoxContainer" parent="." unique_id=1433478977]
+layout_mode = 2
+
+[node name="spacer_1" type="Control" parent="." unique_id=1471618596]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="licenses_header" type="HBoxContainer" parent="." unique_id=1123817077]
+layout_mode = 2
+
+[node name="warn" parent="licenses_header" unique_id=75824662 instance=ExtResource("2_warnl")]
+visible = false
+layout_mode = 2
+
+[node name="label" type="Label" parent="licenses_header" unique_id=1495480746]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Licenses"
+
+[node name="add_license" type="Button" parent="licenses_header" unique_id=75824663]
+layout_mode = 2
+tooltip_text = "Add license"
+
+[node name="spacer_2" type="Control" parent="." unique_id=627597827]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+
+[node name="license_items" type="VBoxContainer" parent="." unique_id=380115623]
+layout_mode = 2

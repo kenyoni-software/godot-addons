@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://cbhx473x4lul7"]
+
+[ext_resource type="Script" uid="uid://c8h0dx2f04ief" path="res://addons/licenses/internal/utils/warn.gd" id="1_3732o"]
+
+[node name="warn" type="TextureRect" unique_id=708693934]
+size_flags_horizontal = 4
+size_flags_vertical = 4
+script = ExtResource("1_3732o")

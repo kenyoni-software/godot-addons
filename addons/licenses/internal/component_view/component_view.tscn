@@ -1,0 +1,98 @@
+[gd_scene format=3 uid="uid://dfexvjht32g1h"]
+
+[ext_resource type="Script" uid="uid://xysg7m0nebcj" path="res://addons/licenses/internal/component_view/component_view.gd" id="1_yuw0k"]
+[ext_resource type="Script" uid="uid://cx01kx67xfuvc" path="res://addons/licenses/internal/component_view/header.gd" id="2_03ic7"]
+[ext_resource type="PackedScene" uid="uid://cafo3wu0uc3vi" path="res://addons/licenses/internal/utils/linked_tab_bar.tscn" id="3_urt55"]
+[ext_resource type="PackedScene" uid="uid://c08155i3ivflr" path="res://addons/licenses/internal/component_view/metadata.tscn" id="4_gmutb"]
+[ext_resource type="PackedScene" uid="uid://bk6ed0b7sgmfb" path="res://addons/licenses/internal/component_view/resource_paths.tscn" id="5_b3h5f"]
+[ext_resource type="PackedScene" uid="uid://jqipeebpqbwa" path="res://addons/licenses/internal/component_view/copyright_licenses.tscn" id="6_chxt7"]
+
+[node name="component" type="VBoxContainer" unique_id=1457423754 node_paths=PackedStringArray("_header", "_metadata", "_resource_paths", "_copyright_licenses", "_tab_bar")]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_yuw0k")
+_header = NodePath("panel_container/title/header")
+_metadata = NodePath("v_box_container/scroll_container/tab_container/metadata")
+_resource_paths = NodePath("v_box_container/scroll_container/tab_container/resource_paths")
+_copyright_licenses = NodePath("v_box_container/scroll_container/tab_container/copyright_licenses")
+_tab_bar = NodePath("v_box_container/tab_bar")
+
+[node name="panel_container" type="PanelContainer" parent="." unique_id=161717938]
+layout_mode = 2
+theme_type_variation = &"PanelForeground"
+
+[node name="title" type="VBoxContainer" parent="panel_container" unique_id=1020344637]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="header" type="HBoxContainer" parent="panel_container/title" unique_id=357497296 node_paths=PackedStringArray("_name_label", "_id_label", "_category_label", "_duplicate_button", "_separator")]
+layout_mode = 2
+script = ExtResource("2_03ic7")
+_name_label = NodePath("name")
+_id_label = NodePath("../h_box_container/id")
+_category_label = NodePath("../h_box_container/category")
+_duplicate_button = NodePath("duplicate")
+_separator = NodePath("../h_box_container/spacer")
+
+[node name="name" type="Label" parent="panel_container/title/header" unique_id=1739559715]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="duplicate" type="Button" parent="panel_container/title/header" unique_id=280480015]
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Duplicate component"
+
+[node name="h_box_container" type="HBoxContainer" parent="panel_container/title" unique_id=1789548791]
+layout_mode = 2
+
+[node name="id" type="Label" parent="panel_container/title/h_box_container" unique_id=93388027]
+layout_mode = 2
+
+[node name="spacer" type="Label" parent="panel_container/title/h_box_container" unique_id=1185306222]
+visible = false
+layout_mode = 2
+text = "•"
+
+[node name="category" type="Label" parent="panel_container/title/h_box_container" unique_id=1754135587]
+layout_mode = 2
+
+[node name="v_box_container" type="VBoxContainer" parent="." unique_id=1875611074]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="tab_bar" parent="v_box_container" unique_id=1271756667 node_paths=PackedStringArray("tab_container") instance=ExtResource("3_urt55")]
+layout_mode = 2
+current_tab = 0
+tab_count = 3
+tab_0/title = "Metadata"
+tab_1/title = "Resource Paths"
+tab_2/title = "Copyright & Licenses"
+tab_container = NodePath("../scroll_container/tab_container")
+
+[node name="scroll_container" type="ScrollContainer" parent="v_box_container" unique_id=35620191]
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="tab_container" type="TabContainer" parent="v_box_container/scroll_container" unique_id=1559218423]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+current_tab = 0
+tabs_visible = false
+
+[node name="metadata" parent="v_box_container/scroll_container/tab_container" unique_id=208116846 instance=ExtResource("4_gmutb")]
+layout_mode = 2
+
+[node name="resource_paths" parent="v_box_container/scroll_container/tab_container" unique_id=220290374 instance=ExtResource("5_b3h5f")]
+visible = false
+layout_mode = 2
+
+[node name="copyright_licenses" parent="v_box_container/scroll_container/tab_container" unique_id=1060782313 instance=ExtResource("6_chxt7")]
+visible = false
+layout_mode = 2

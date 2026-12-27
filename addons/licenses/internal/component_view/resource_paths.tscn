@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://bk6ed0b7sgmfb"]
+
+[ext_resource type="Script" uid="uid://dxd40phr44y62" path="res://addons/licenses/internal/component_view/resource_paths.gd" id="1_y6mf1"]
+
+[node name="resource_paths" type="VBoxContainer" unique_id=220290374 node_paths=PackedStringArray("_add_button", "_items")]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1_y6mf1")
+_add_button = NodePath("header/add")
+_items = NodePath("resource_path_items")
+metadata/_tab_index = 1
+
+[node name="header" type="HBoxContainer" parent="." unique_id=109755843]
+layout_mode = 2
+
+[node name="label" type="Label" parent="header" unique_id=630672563]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Linked Resources"
+
+[node name="add" type="Button" parent="header" unique_id=1184976561]
+layout_mode = 2
+tooltip_text = "Add resource path"
+
+[node name="resource_path_items" type="VBoxContainer" parent="." unique_id=2107714288]
+layout_mode = 2
