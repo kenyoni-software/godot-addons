@@ -32,7 +32,7 @@ func _ready() -> void:
     self._filter.text_changed_debounced.connect(self._on_filter_changed)
     self._toolbar.add_component.connect(self._on_toolbar_add_component)
     self._toolbar.show_engine_components.connect(self._on_show_engine_components)
-    self._toolbar.update_dependencies_requested.connect(self._on_update_dependencies_requested)
+    self._toolbar.update_components_requested.connect(self._on_update_components_requested)
     self._toolbar.collapse_all_requested.connect(self._on_collapse_all_requested)
     self._toolbar.expand_all_requested.connect(self._on_expand_all_requested)
 
@@ -218,7 +218,7 @@ func _on_show_engine_components(show_: bool) -> void:
     self._show_engine_components = show_
     self._reload_readonly_components()
 
-func _on_update_dependencies_requested() -> void:
+func _on_update_components_requested() -> void:
     self._reload_readonly_components()
 
 func _on_collapse_all_requested() -> void:

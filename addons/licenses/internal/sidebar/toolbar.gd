@@ -7,7 +7,7 @@ const LicensesInterface := preload("res://addons/licenses/internal/plugin/licens
 
 signal add_component(component: Component)
 signal show_engine_components(show: bool)
-signal update_dependencies_requested()
+signal update_components_requested()
 signal collapse_all_requested()
 signal expand_all_requested()
 
@@ -46,7 +46,7 @@ func _ready() -> void:
     self._menu_button.icon = self.get_theme_icon(&"GuiTabMenuHl", &"EditorIcons")
     var menu: PopupMenu = self._menu_button.get_popup()
     menu.add_check_item("Show Engine Components", _MenuOptions.SHOW_ENGINE_COMPONENTS)
-    menu.add_item("Update Dependencies", _MenuOptions.UPDATE_DEPENDENCIES)
+    menu.add_item("Update Components", _MenuOptions.UPDATE_DEPENDENCIES)
     menu.add_separator()
     menu.add_item("Collapse All", _MenuOptions.COLLAPSE_ALL)
     menu.add_item("Expand All", _MenuOptions.EXPAND_ALL)
@@ -140,7 +140,7 @@ func _on_menu_id_pressed(id: int) -> void:
         _MenuOptions.UPDATE_DEPENDENCIES:
             self._create_plugin_menu_items()
             self._create_engine_menu_items()
-            self.update_dependencies_requested.emit()
+            self.update_components_requested.emit()
         _MenuOptions.COLLAPSE_ALL:
             self.collapse_all_requested.emit()
         _MenuOptions.EXPAND_ALL:

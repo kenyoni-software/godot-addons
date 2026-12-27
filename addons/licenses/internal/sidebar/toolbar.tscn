@@ -5,14 +5,14 @@
 [node name="toolbar" type="HBoxContainer" unique_id=869790450 node_paths=PackedStringArray("_add_menu", "_dep_label", "_dep_count", "_menu_button")]
 script = ExtResource("1_xb05j")
 _add_menu = NodePath("add_menu")
-_dep_label = NodePath("dependencies")
+_dep_label = NodePath("components")
 _dep_count = NodePath("dep_count")
 _menu_button = NodePath("menu")
 
-[node name="dependencies" type="Label" parent="." unique_id=481272346]
+[node name="components" type="Label" parent="." unique_id=481272346]
 layout_mode = 2
 size_flags_horizontal = 4
-text = "Dependencies"
+text = "Components"
 
 [node name="dep_count" type="Label" parent="." unique_id=1854942350]
 layout_mode = 2
