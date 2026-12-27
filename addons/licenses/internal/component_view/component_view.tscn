@@ -69,7 +69,7 @@ layout_mode = 2
 current_tab = 0
 tab_count = 3
 tab_0/title = "Metadata"
-tab_1/title = "Resource Paths"
+tab_1/title = "Resources"
 tab_2/title = "Copyright & Licenses"
 tab_container = NodePath("../scroll_container/tab_container")
 
