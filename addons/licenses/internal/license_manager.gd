@@ -147,6 +147,12 @@ func _on_component_selected(comp: Component) -> void:
 func _on_component_added(comp: Component) -> void:
     if comp == null:
         return
+    if self._li.components().has(comp):
+        self._li.sort_custom(Licenses.compare_components_ascending)
+        self._selected_component = comp
+        self._sync_selection()
+        self._li.emit_components_changed()
+        return
     self._li.add_component(comp)
     self._li.sort_custom(Licenses.compare_components_ascending)
     self._selected_component = comp
@@ -155,6 +161,8 @@ func _on_component_added(comp: Component) -> void:
 
 func _on_component_removed(comp: Component) -> void:
     if comp == null:
+        return
+    if !self._li.components().has(comp):
         return
     self._li.remove_component(comp)
     self._li.sort_custom(Licenses.compare_components_ascending)

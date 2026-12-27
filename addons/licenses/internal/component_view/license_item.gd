@@ -64,6 +64,8 @@ func _ready() -> void:
     self._browse_button.pressed.connect(self._on_browse_pressed)
     self._show_in_file_system_button.pressed.connect(self._on_show_in_file_system_pressed)
     self._remove_button.pressed.connect(self.remove.emit)
+    if self._file_edit.has_signal(&"files_dropped"):
+        self._file_edit.connect(&"files_dropped", self._on_files_dropped)
 
     self._refresh()
     self.readonly = self.readonly
@@ -159,6 +161,11 @@ func _on_web_changed(new_text: String) -> void:
     self.license.web = new_text
     self._update_website_button()
     self._notify_changed()
+
+func _on_files_dropped(paths: PackedStringArray) -> void:
+    if self.license == null || self.readonly || paths.is_empty():
+        return
+    self._on_file_changed(paths[0])
 
 func _on_file_changed(new_text: String) -> void:
     if self._updating || self.license == null || self.readonly:

@@ -4,6 +4,7 @@ extends VBoxContainer
 const Component := preload("res://addons/licenses/component.gd")
 const Warn := preload("res://addons/licenses/internal/utils/warn.gd")
 const LicensesInterface := preload("res://addons/licenses/internal/plugin/licenses_interface.gd")
+const DropManager := preload("res://addons/licenses/internal/utils/drop_manager.gd")
 const ResourcePathItem := preload("res://addons/licenses/internal/component_view/resource_path_item.gd")
 const ResourcePathItemScene: PackedScene = preload("res://addons/licenses/internal/component_view/resource_path_item.tscn")
 
@@ -55,6 +56,22 @@ func _update_item_warning(item: ResourcePathItem, path: String) -> void:
         item.set_warning(Warn.Warning.new(state, description))
     else:
         item.set_warning(null)
+
+func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
+    if self._component == null || self._component.readonly:
+        return false
+    return !DropManager.get_dropped_paths(data).is_empty()
+
+func _drop_data(_at_position: Vector2, data: Variant) -> void:
+    if self._component == null || self._component.readonly:
+        return
+    var dropped_paths: PackedStringArray = DropManager.get_dropped_paths(data)
+    if dropped_paths.is_empty():
+        return
+    for dropped_path: String in dropped_paths:
+        self._component.paths.append(dropped_path)
+        self._add_item(dropped_path)
+    self.component_edited.emit(self._component)
 
 func _on_add_pressed() -> void:
     if self._component == null || self._component.readonly:
