@@ -44,8 +44,8 @@ func _ready() -> void:
 
 func refresh() -> void:
     self._updating = true
+    var readonly: bool = self._component != null && self._component.readonly
     if self._component != null:
-        var readonly: bool = self._component.readonly
         self._identifier_edit.text = self._component.id
         self._name_edit.text = self._component.name
         self._category_edit.text = self._component.category
@@ -53,14 +53,6 @@ func refresh() -> void:
         self._contact_edit.text = self._component.contact
         self._website_edit.text = self._component.web
         self._description_edit.text = self._component.description
-
-        self._identifier_edit.editable = !readonly
-        self._name_edit.editable = !readonly
-        self._category_edit.editable = !readonly
-        self._version_edit.editable = !readonly
-        self._contact_edit.editable = !readonly
-        self._website_edit.editable = !readonly
-        self._description_edit.editable = !readonly
     else:
         self._identifier_edit.text = ""
         self._name_edit.text = ""
@@ -70,23 +62,20 @@ func refresh() -> void:
         self._website_edit.text = ""
         self._description_edit.text = ""
 
-        self._identifier_edit.editable = true
-        self._name_edit.editable = true
-        self._category_edit.editable = true
-        self._version_edit.editable = true
-        self._contact_edit.editable = true
-        self._website_edit.editable = true
-        self._description_edit.editable = true
+    self._identifier_edit.editable = !readonly
+    self._name_edit.editable = !readonly
+    self._category_edit.editable = !readonly
+    self._version_edit.editable = !readonly
+    self._contact_edit.editable = !readonly
+    self._website_edit.editable = !readonly
+    self._description_edit.editable = !readonly
     self._updating = false
 
     self._update_website_button()
     self._update_warnings()
 
 func _update_website_button() -> void:
-    if self._component != null && self._component.web != "" && Component._is_allowed_website_url(self._component.web):
-        self._open_website_button.visible = true
-    else:
-        self._open_website_button.visible = false
+    self._open_website_button.visible = self._component != null && Component._is_allowed_website_url(self._component.web)
 
 func _update_warnings() -> void:
     if self._component == null:

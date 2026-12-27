@@ -21,14 +21,13 @@ signal expanded_changed(expanded: bool)
 func set_category_name(new_name: String) -> void:
     category_name = new_name
     if self._category_edit != null:
+        self._category_edit.placeholder_text = ""
         if new_name == "":
             self._category_edit.text = "Uncategorized"
-            self._category_edit.placeholder_text = ""
             self._category_edit.editable = false
             self._category_edit.focus_mode = Control.FOCUS_NONE
         else:
             self._category_edit.text = new_name
-            self._category_edit.placeholder_text = ""
             self._category_edit.editable = true
             self._category_edit.focus_mode = Control.FOCUS_ALL
 

@@ -59,7 +59,7 @@ func _ready() -> void:
         for side in [Side.SIDE_LEFT, Side.SIDE_RIGHT, Side.SIDE_TOP, Side.SIDE_BOTTOM]:
             _normal_stylebox.set_content_margin(side, pressed.get_margin(side))
 
-    self._setup_ui()
+    self._delete_button.icon = self.get_theme_icon(&"Remove", &"EditorIcons")
     self.mouse_entered.connect(self._on_mouse_entered)
     self.mouse_exited.connect(self._on_mouse_exited)
     self._connect_child_hover_signals()
@@ -73,26 +73,20 @@ func _ready() -> void:
     self.readonly = self.readonly
     self._update_ui()
 
-func _setup_ui() -> void:
-    self._delete_button.icon = self.get_theme_icon(&"Remove", &"EditorIcons")
-
 func _update_ui() -> void:
     var stylebox: StyleBox
-    var selectable: bool = !self.readonly
+    var show_controls: bool = !self.readonly
     if self._pressed && self._hovered:
         stylebox = self.get_theme_stylebox(&"hover_pressed", &"FlatButton")
-        selectable = selectable && true
     elif self._pressed || self.is_selected:
         stylebox = self.get_theme_stylebox(&"pressed", &"FlatButton")
-        selectable = selectable && true
     elif self._hovered:
         stylebox = self.get_theme_stylebox(&"hover", &"FlatButton")
-        selectable = selectable && true
     else:
         stylebox = _normal_stylebox
-        selectable = false
+        show_controls = false
     self.add_theme_stylebox_override(&"panel", stylebox)
-    self._delete_button.visible = selectable
+    self._delete_button.visible = show_controls
 
 func _connect_child_hover_signals() -> void:
     for child: Node in self.get_children():

@@ -117,13 +117,14 @@ var web: String
 var paths: PackedStringArray = []
 var licenses: Array[License] = []
 
+# @deprecated: Will be removed in future versions.
 func _get_property_list() -> Array[Dictionary]:
     return [
         {
             "name": "paths",
             "type": TYPE_PACKED_STRING_ARRAY,
             "hint": PROPERTY_HINT_FILE,
-            "hint_text": "*",
+            "hint_string": "*",
         },
         {
             "name": "description",
@@ -133,7 +134,6 @@ func _get_property_list() -> Array[Dictionary]:
         {
             "name": "licenses",
             "type": TYPE_ARRAY,
-            "constructor": func() -> License: return License.new(),
         },
     ]
 
@@ -157,13 +157,11 @@ func get_warnings() -> PackedStringArray:
     if self.copyright.is_empty():
         res.append("no copyright")
     for idx: int in range(self.copyright.size()):
-        var copyright_warning: String = _get_copyright_warning(self.copyright[idx])
-        if copyright_warning != "":
+        if _get_copyright_warning(self.copyright[idx]) != "":
             res.append("copyright [%d] is empty" % idx)
     for idx: int in range(self.paths.size()):
         var path: String = self.paths[idx]
-        var path_warning: String = _get_path_warning(path)
-        if path_warning == "":
+        if _get_path_warning(path) == "":
             continue
         if path == "":
             res.append("paths [%d] is empty" % idx)
@@ -189,14 +187,14 @@ func serialize() -> Dictionary:
     }
 
 func deserialize(data: Dictionary):
-    self.id = _get_string(data, "id")
-    self.category = _get_string(data, "category")
-    self.name = _get_string(data, "name")
-    self.version = _get_string(data, "version")
+    self.id = License._get_string(data, "id")
+    self.category = License._get_string(data, "category")
+    self.name = License._get_string(data, "name")
+    self.version = License._get_string(data, "version")
     self.copyright = _get_string_array(data, "copyright")
-    self.contact = _get_string(data, "contact")
-    self.description = _get_string(data, "description")
-    self.web = _get_string(data, "web")
+    self.contact = License._get_string(data, "contact")
+    self.description = License._get_string(data, "description")
+    self.web = License._get_string(data, "web")
     self.paths = _get_string_array(data, "paths")
     self.licenses.clear()
     var raw_licenses: Variant = data.get("licenses", [])
@@ -257,12 +255,6 @@ static func _get_path_warning(path: String) -> String:
     if FileAccess.file_exists(resolved_path) || DirAccess.dir_exists_absolute(resolved_path):
         return ""
     return "path does not exist"
-
-static func _get_string(data: Dictionary, key: String) -> String:
-    var value: Variant = data.get(key, "")
-    if typeof(value) == TYPE_STRING:
-        return value
-    return ""
 
 static func _get_string_array(data: Dictionary, key: String) -> PackedStringArray:
     var result: PackedStringArray = []

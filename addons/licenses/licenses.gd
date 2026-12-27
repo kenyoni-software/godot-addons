@@ -72,17 +72,27 @@ static func load(file_path: String) -> LoadResult:
     file = null
     if res != OK:
         return LoadResult.new([], "'%s' could not parse: '%s'" % [file_path, parser.get_error_message()])
-    if !parser.data.has("components"):
+    if typeof(parser.data) != TYPE_DICTIONARY:
+        return LoadResult.new([], "'%s' root must be a JSON object" % file_path)
+    var data: Dictionary = parser.data
+    if !data.has("components"):
         return LoadResult.new([], "'%s' does not have a 'components' field" % file_path)
+    if typeof(data["components"]) != TYPE_ARRAY:
+        return LoadResult.new([], "'%s' field 'components' must be an array" % file_path)
 
     var components: Array[Component] = []
-    for raw: Dictionary in parser.data["components"]:
-        components.append(Component.new().deserialize(raw))
+    var raw_components: Array = data["components"]
+    for idx: int in range(raw_components.size()):
+        var raw_component: Variant = raw_components[idx]
+        if typeof(raw_component) != TYPE_DICTIONARY:
+            return LoadResult.new([], "'%s' component [%d] must be an object" % [file_path, idx])
+        var component_data: Dictionary = raw_component
+        components.append(Component.new().deserialize(component_data))
     return LoadResult.new(components)
 
-static func set_license_data_filepath(path: String) -> void:
+static func set_license_data_filepath(path: String) -> Error:
     ProjectSettings.set_setting(CFG_KEY_DATA_FILE, path)
-    ProjectSettings.save()
+    return ProjectSettings.save()
 
 static func get_license_data_filepath() -> String:
     # does not work due to https://github.com/godotengine/godot/issues/56598

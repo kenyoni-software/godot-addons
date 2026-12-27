@@ -19,13 +19,4 @@ func _drop_data(_at_position: Vector2, data: Variant) -> void:
     if paths.is_empty():
         return
     self.text = paths[0]
-    if !self.files_dropped.get_connections().is_empty():
-        self.files_dropped.emit(paths)
-        return
-    # Fallback for controls whose parent has not connected the signal yet.
-    var ancestor: Node = self.get_parent()
-    while ancestor != null:
-        if ancestor.has_method(&"_on_files_dropped"):
-            ancestor.call(&"_on_files_dropped", paths)
-            return
-        ancestor = ancestor.get_parent()
+    self.files_dropped.emit(paths)

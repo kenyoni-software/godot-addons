@@ -27,16 +27,13 @@ var _loading: bool = false
 var _emit_scheduled: bool = false
 var _skip_component_refresh: bool = false
 var _dirty: bool = false
-var _last_error: String = ""
 
 func _ready() -> void:
-    var interface: Node = LicensesInterface.get_interface()
     self._current_file = ResourceUID.ensure_path(Licenses.get_license_data_filepath()).simplify_path()
     self._project_path = self._current_file
     self._toolbar.path = self._display_path(self._current_file)
     self._toolbar.is_project = self._current_file == self._project_path
-    self._last_error = LicensesInterface.get_last_load_error()
-    self._toolbar.set_error(self._last_error)
+    self._toolbar.set_error(LicensesInterface.get_last_load_error())
     self._toolbar.load_catalog_requested.connect(self._on_load_catalog_requested)
     self._toolbar.use_as_project_catalog_requested.connect(self._on_use_as_project_catalog_requested)
     self._toolbar.reload_catalog_requested.connect(self._on_reload_catalog_requested)
@@ -48,8 +45,8 @@ func _ready() -> void:
     self._component_view.component_edited.connect(self._on_component_edited)
     self._component_view.duplicate_requested.connect(self._on_component_duplicate_requested)
 
-    interface.cfg_path_changed.connect(self._on_cfg_path_changed)
-    interface.components_changed.connect(self._on_components_changed)
+    LicensesInterface.cfg_path_changed_signal().connect(self._on_cfg_path_changed)
+    LicensesInterface.components_changed_signal().connect(self._on_components_changed)
 
     self._current_indentation = _get_license_indentation()
     ProjectSettings.settings_changed.connect(self._on_project_settings_changed)
@@ -82,6 +79,12 @@ func _flush_save() -> bool:
         return false
     if !self._dirty:
         return true
+    if self._current_file == "":
+        self._dirty = false
+        return true
+    return self._save_catalog()
+
+func _save_catalog() -> bool:
     if self._current_file == "":
         return true
     var err: Error = Licenses.save(LicensesInterface.components(), self._current_file, self._current_indentation)
@@ -124,10 +127,11 @@ func _on_use_as_project_catalog_requested() -> void:
         return
     if !self.flush_pending_save():
         return
-    LicensesInterface.set_cfg_path(self._current_file)
-    var err: Error = ProjectSettings.save()
+    var err: Error = LicensesInterface.set_cfg_path(self._current_file)
     if err != OK:
         self._set_error("Failed to save project settings: " + error_string(err))
+    else:
+        self._set_error("")
 
 func _on_cfg_path_changed(new_path: String) -> void:
     var resolved_path: String = ResourceUID.ensure_path(new_path).simplify_path()
@@ -146,12 +150,8 @@ func _on_component_added(comp: Component) -> void:
         return
     if LicensesInterface.components().has(comp):
         LicensesInterface.sort_custom(Licenses.compare_components_ascending)
-        self._selected_component = comp
-        self._sync_selection()
-        LicensesInterface.emit_components_changed()
-        return
-    LicensesInterface.add_component(comp)
-    LicensesInterface.sort_custom(Licenses.compare_components_ascending)
+    else:
+        LicensesInterface.add_component(comp)
     self._selected_component = comp
     self._sync_selection()
     LicensesInterface.emit_components_changed()
@@ -226,7 +226,6 @@ func _update_selection_note() -> void:
     self._select_component_note.visible = !has_selection
 
 func _set_error(message: String) -> void:
-    self._last_error = message
     if self._toolbar != null:
         self._toolbar.set_error(message)
 
@@ -244,13 +243,7 @@ func _on_project_settings_changed() -> void:
     self._current_indentation = cur_indentation
     if self._current_file == "" || self._loading:
         return
-    var err: Error = Licenses.save(LicensesInterface.components(), self._current_file, self._current_indentation)
-    if err != OK:
-        self._dirty = true
-        self._set_error("Failed to save license catalog '%s': %s (%s)" % [self._current_file, error_string(err), str(err)])
-        return
-    self._dirty = false
-    self._set_error("")
+    self._save_catalog()
 
 func _display_path(path: String) -> String:
     return ResourceUID.ensure_path(path).simplify_path()
@@ -260,8 +253,6 @@ static func _get_license_indentation() -> String:
     # does not work due to https://github.com/godotengine/godot/issues/56598
     if ProjectSettings.has_setting(Licenses.CFG_KEY_INDENTATION):
         indentation = ProjectSettings.get_setting(Licenses.CFG_KEY_INDENTATION)
-    else:
-        indentation = IndentationType.NONE
     match indentation:
         IndentationType.NONE:
             return ""

@@ -81,15 +81,6 @@ func _get_tab_warning(tab_control: Node) -> Warn.Warning:
             for description: String in warn_node.description.split("\n"):
                 if description != "" && !descriptions.has(description):
                     descriptions.append(description)
-    if tab_control == self._copyright_licenses && self._component != null:
-        if self._component.copyright.is_empty():
-            state = state | int(Warn.State.WARNING)
-            if !descriptions.has("no copyright"):
-                descriptions.append("no copyright")
-        if self._component.licenses.is_empty():
-            state = state | int(Warn.State.WARNING)
-            if !descriptions.has("no license"):
-                descriptions.append("no license")
     if state == Warn.State.NONE:
         return null
     return Warn.Warning.new(state, "\n".join(descriptions))

@@ -203,25 +203,23 @@ func _set_readonly_components(new_components: Array[Component]) -> void:
                 replacement = candidate
                 break
     self._selected_component = replacement
-    if replacement != previous || replacement == null:
+    if replacement != previous:
         self.component_selected.emit(replacement)
 
-func _on_show_engine_components(show_: bool) -> void:
-    self._show_engine_components = show_
-    if show_:
-        self._set_readonly_components(Licenses.get_engine_components())
-    else:
-        self._set_readonly_components([])
-    self._refresh_dependency_count()
-    self.reload(self._selected_component)
-
-func _on_update_dependencies_requested() -> void:
+func _reload_readonly_components() -> void:
     if self._show_engine_components:
         self._set_readonly_components(Licenses.get_engine_components())
     else:
         self._set_readonly_components([])
     self._refresh_dependency_count()
     self.reload(self._selected_component)
+
+func _on_show_engine_components(show_: bool) -> void:
+    self._show_engine_components = show_
+    self._reload_readonly_components()
+
+func _on_update_dependencies_requested() -> void:
+    self._reload_readonly_components()
 
 func _on_collapse_all_requested() -> void:
     self._set_all_categories_expanded(false)
@@ -252,13 +250,5 @@ func _on_category_renamed(new_name: String, old_category: String) -> void:
         self._collapsed_categories.erase(old_category)
         self._collapsed_categories[new_name] = true
     # Engine components are readonly and intentionally keep their original category.
-    var changed: bool = false
-    for component: Component in LicensesInterface.components():
-        if component.category == old_category:
-            component.category = new_name
-            changed = true
-    if changed:
-        LicensesInterface.sort_custom(Licenses.compare_components_ascending)
-        LicensesInterface.emit_components_changed()
-    else:
+    if !LicensesInterface.rename_category(old_category, new_name):
         self.reload()

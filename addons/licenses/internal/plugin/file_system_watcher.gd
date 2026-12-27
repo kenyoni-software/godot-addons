@@ -5,21 +5,31 @@ const Component := preload("res://addons/licenses/component.gd")
 const Licenses := preload("res://addons/licenses/licenses.gd")
 const PathUtils := preload("res://addons/licenses/internal/path_utils.gd")
 
-func _init() -> void:
-    var fs_dock: FileSystemDock = EditorInterface.get_file_system_dock()
-    if !fs_dock.files_moved.is_connected(self._on_file_moved):
-        fs_dock.files_moved.connect(self._on_file_moved)
-    if !fs_dock.folder_moved.is_connected(self._on_folder_moved):
-        fs_dock.folder_moved.connect(self._on_folder_moved)
+var _fs_dock = null
+
+func _init(fs_dock = null) -> void:
+    _fs_dock = fs_dock
+    if _fs_dock == null:
+        _fs_dock = EditorInterface.get_file_system_dock()
+    if _fs_dock == null:
+        return
+    if !_fs_dock.files_moved.is_connected(_on_file_moved):
+        _fs_dock.files_moved.connect(_on_file_moved)
+    if !_fs_dock.folder_moved.is_connected(_on_folder_moved):
+        _fs_dock.folder_moved.connect(_on_folder_moved)
 
 func shutdown() -> void:
-    var fs_dock: FileSystemDock = EditorInterface.get_file_system_dock()
-    if fs_dock.files_moved.is_connected(self._on_file_moved):
-        fs_dock.files_moved.disconnect(self._on_file_moved)
-    if fs_dock.folder_moved.is_connected(self._on_folder_moved):
-        fs_dock.folder_moved.disconnect(self._on_folder_moved)
+    if _fs_dock == null:
+        return
+    if _fs_dock.files_moved.is_connected(_on_file_moved):
+        _fs_dock.files_moved.disconnect(_on_file_moved)
+    if _fs_dock.folder_moved.is_connected(_on_folder_moved):
+        _fs_dock.folder_moved.disconnect(_on_folder_moved)
+    _fs_dock = null
 
 func _on_file_moved(old_file: String, new_file: String) -> void:
+    if _fs_dock == null:
+        return
     var old_path: String = PathUtils.resolve_res_path(old_file)
     var new_path: String = PathUtils.resolve_res_path(new_file)
     if old_path == "" || new_path == "" || old_path == new_path:
@@ -27,8 +37,9 @@ func _on_file_moved(old_file: String, new_file: String) -> void:
 
     var cfg_file: String = PathUtils.resolve_res_path(Licenses.get_license_data_filepath())
     if cfg_file != "" && PathUtils.equals(cfg_file, old_path):
-        LicensesInterface.set_cfg_path(new_path)
-        return
+        var save_err: Error = LicensesInterface.set_cfg_path(new_path)
+        if save_err != OK:
+            push_error("Licenses: failed to save project settings: " + error_string(save_err))
 
     var changed: bool = false
     for comp: Component in LicensesInterface.components():
@@ -44,6 +55,8 @@ func _on_file_moved(old_file: String, new_file: String) -> void:
         LicensesInterface.emit_components_changed()
 
 func _on_folder_moved(old_folder: String, new_folder: String) -> void:
+    if _fs_dock == null:
+        return
     var old_path: String = PathUtils.resolve_res_path(old_folder)
     var new_path: String = PathUtils.resolve_res_path(new_folder)
     if old_path == "" || new_path == "" || old_path == new_path:
@@ -53,7 +66,9 @@ func _on_folder_moved(old_folder: String, new_folder: String) -> void:
     var cfg_file: String = PathUtils.resolve_res_path(Licenses.get_license_data_filepath())
     if cfg_file != "" && PathUtils.is_subdirectory(cfg_file, old_path):
         var cfg_relative: String = PathUtils.relative_to(cfg_file, old_path)
-        LicensesInterface.set_cfg_path(new_path.path_join(cfg_relative).simplify_path())
+        var save_err: Error = LicensesInterface.set_cfg_path(new_path.path_join(cfg_relative).simplify_path())
+        if save_err != OK:
+            push_error("Licenses: failed to save project settings: " + error_string(save_err))
 
     var changed: bool = false
     for comp: Component in LicensesInterface.components():

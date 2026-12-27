@@ -56,6 +56,8 @@ static func set_editor_dock(editor_dock: EditorDockScript) -> void:
     _editor_dock = editor_dock
 
 static func show_dock(show_comp: Component = null) -> void:
+    if _editor_dock == null || !is_instance_valid(_editor_dock):
+        return
     if show_comp != null:
         _editor_dock.show_component(show_comp)
     _editor_dock.make_visible()
@@ -115,13 +117,21 @@ static func get_path_warning_state(path: String) -> int:
 static func emit_components_changed() -> void:
     _interface.components_changed.emit()
 
-static func set_cfg_path(new_path: String) -> void:
+static func components_changed_signal() -> Signal:
+    return _interface.components_changed
+
+static func set_cfg_path(new_path: String) -> Error:
     var resolved_path: String = ResourceUID.ensure_path(new_path).simplify_path()
+    var save_err: Error = OK
     if persist_project_settings:
-        Licenses.set_license_data_filepath(resolved_path)
+        save_err = Licenses.set_license_data_filepath(resolved_path)
     else:
         ProjectSettings.set_setting(Licenses.CFG_KEY_DATA_FILE, resolved_path)
     _interface.cfg_path_changed.emit(resolved_path)
+    return save_err
+
+static func cfg_path_changed_signal() -> Signal:
+    return _interface.cfg_path_changed
 
 static func add_component(component: Component) -> void:
     _components.append(component)
@@ -130,31 +140,17 @@ static func add_component(component: Component) -> void:
 static func components() -> Array[Component]:
     return _components
 
-static func get_at(idx: int) -> Component:
-    return _components[idx]
-
-static func remove_at(idx: int) -> void:
-    _components.remove_at(idx)
-
 static func remove_component(component: Component) -> void:
     var idx: int = _components.find(component)
     if idx == -1:
         return
-    remove_at(idx)
+    _components.remove_at(idx)
 
 static func sort_custom(fn: Callable) -> void:
     _components.sort_custom(fn)
 
 static func count() -> int:
     return len(_components)
-
-static func find_by_id(id: String) -> Component:
-    if id == "":
-        return null
-    for comp: Component in _components:
-        if comp.id == id:
-            return comp
-    return null
 
 static func get_components_in_path(path: String) -> Array[Component]:
     var res: Array[Component] = []
@@ -196,17 +192,13 @@ static func get_addons(path: String = "res://addons/") -> Array[AddonInfo]:
     var addons: Array[AddonInfo] = []
     for cfg_path: String in get_addon_paths(path):
         var cfg: Dictionary = get_addon_config(cfg_path)
-        if !cfg.has("plugin") || typeof(cfg["plugin"]) != TYPE_DICTIONARY:
-            push_warning("Addon at " + cfg_path + " has no plugin section, skipping...")
+        var plugin_data: Dictionary = _validate_addon_config(cfg, cfg_path)
+        if plugin_data.is_empty():
             continue
-        var plugin_data: Dictionary = cfg["plugin"]
         var plugin_name: String = str(plugin_data.get("name", ""))
-        if plugin_name.strip_edges() == "":
-            push_warning("Addon at " + cfg_path + " has no name, skipping...")
-            continue
         addons.append(AddonInfo.new(plugin_name, cfg_path))
     addons.sort_custom(func(lhs: AddonInfo, rhs: AddonInfo) -> bool:
-        return lhs.name.nocasecmp_to(rhs.name) == -1
+        return lhs.name.nocasecmp_to(rhs.name) < 0
     )
     return addons
 
@@ -273,15 +265,6 @@ static func find_addon_component(cfg_path: String) -> Component:
                 return component
     return null
 
-static func get_addon_component(cfg_path: String) -> Component:
-    return find_addon_component(cfg_path)
-
-static func _get_addon_config_for_component(cfg_path: String) -> Dictionary:
-    var resolved_cfg_path: String = PathUtils.resolve_res_path(cfg_path)
-    if resolved_cfg_path == "" || resolved_cfg_path.get_file() != "plugin.cfg":
-        return {}
-    return get_addon_config(resolved_cfg_path)
-
 static func _validate_addon_config(cfg: Dictionary, cfg_path: String) -> Dictionary:
     if !cfg.has("plugin") || typeof(cfg["plugin"]) != TYPE_DICTIONARY:
         push_warning("Addon at " + cfg_path + " has no plugin section, skipping...")
@@ -304,9 +287,7 @@ static func _apply_addon_license(component: Component, plugin_data: Dictionary, 
         else:
             license = component.licenses[0]
         license.name = license_value
-        var known_identifier: String = str(KNOWN_LICENSE_IDENTIFIERS.get(license_value.strip_edges().to_lower(), ""))
-        if known_identifier != "":
-            license.identifier = known_identifier
+        license.identifier = str(KNOWN_LICENSE_IDENTIFIERS.get(license_value.strip_edges().to_lower(), ""))
     var license_file: String = find_license_file(addon_dir)
     if license_file != "":
         if license == null:
@@ -450,6 +431,10 @@ static func remove_interface() -> void:
             if !node.is_queued_for_deletion():
                 node.free()
     _interface = null
+    _editor_dock = null
+    _components = []
+    _last_load_error = ""
+    persist_project_settings = true
 
 static func _warning_state_from_counts(warning_count: int, error_count: int) -> int:
     var state: int = Warn.State.NONE

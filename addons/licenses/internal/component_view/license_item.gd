@@ -103,10 +103,7 @@ func _refresh_text_edit() -> void:
     self._update_text_edit_editable()
 
 func _update_website_button() -> void:
-    if self._web_edit.text != "" && Component._is_allowed_website_url(self._web_edit.text):
-        self._open_website_button.visible = true
-    else:
-        self._open_website_button.visible = false
+    self._open_website_button.visible = Component._is_allowed_website_url(self._web_edit.text)
 
 func _update_text_edit_editable() -> void:
     if self._text_edit == null:
@@ -174,7 +171,7 @@ func _on_file_changed(new_text: String) -> void:
     if new_text != "":
         self.license.text = ""
     self._refresh_text_edit()
-    self._update_website_button()
+    self._update_show_in_file_system_button()
     self._notify_changed()
 
 func _on_text_changed() -> void:
@@ -204,16 +201,12 @@ func _on_file_selected(path: String) -> void:
     if self.license == null || self.readonly:
         return
     var resolved_path: String = ResourceUID.ensure_path(path).simplify_path()
-    self.license.file = resolved_path
     self.license.text = ""
     var was_updating: bool = self._updating
     self._updating = true
     self._file_edit.text = resolved_path
     self._updating = was_updating
-    self._refresh_text_edit()
-    self._update_show_in_file_system_button()
-    self._update_warnings()
-    self.changed.emit()
+    self._on_file_changed(resolved_path)
 
 func _on_show_in_file_system_pressed() -> void:
     if self.license == null:
@@ -221,7 +214,10 @@ func _on_show_in_file_system_pressed() -> void:
     PathUtils.show_in_file_system(self.license.file)
 
 func _on_open_website_pressed() -> void:
-    if self._web_edit.text == "":
-        return
     var url: String = self._web_edit.text.strip_edges()
+    if url == "":
+        return
+    if !Component._is_allowed_website_url(url):
+        push_warning("Refusing to open unsupported website URL: " + url)
+        return
     OS.shell_open(url)
