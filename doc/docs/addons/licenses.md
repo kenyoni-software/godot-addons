@@ -9,16 +9,26 @@ Download: [**Godot Asset Store**](https://store.godotengine.org/asset/kenyoni/li
 Manage license and copyright for third party graphics, software or libraries.
 Group them into categories, add descriptions or web links.
 
-You will find the License Manager in the bottom dock in the main screen. If the License Manager was closed open it with `Editor -> Editor Docks -> Licenses` or use the editor command `Open Licenses`.
+You will find the License Manager in the bottom dock in the main screen. If the License Manager was closed open it with `Editor -> Editor Docks -> Licenses` or use the editor command `Show License Manager`.
 
-The data is stored inside a json file. This file is automatically added to the export, you do not need to add it
-yourself. If you provide license files instead of a text, they are also exported.
+The License Manager provides:
 
-If paths are added to license data, it will be automatically adjusted if you rename a file or folder inside the editor.
+- A sidebar with categories, a text filter and collapsible component groups.
+- Tabs for a component's metadata, resource paths and copyrights and licenses.
+- Adding components manually, generating or updating them from an addon's `plugin.cfg`, or generating them from engine components.
+- A new File System context menu to show the license of a file or folder.
+- Drag and drop support for resource paths and license files.
+- Suggestions for license files named `LICENSE`, `LICENSE.md` or `LICENSE.txt` found in a component's resource directories, plus common licenses.
+- Warnings and errors for incomplete components, invalid web links, and missing paths or license files.
+- Duplicating and removing components and renaming categories inline.
 
-You can change the project license file either with a button at the upper right, in the license menu. Or modify this and the indentation of the license file at the project settings under the menu `Addons` -> `Licenses`.
+The data is stored inside a json file. This file is automatically added to the export, you do not need to add it yourself. If you provide license files instead of a text, they are also exported.
 
-To change the indentation of the license file, you can set it in the project setting under `Addons -> Licenses -> Indentation`. The default is 4 spaces. You can also set it to None, which will result in no indentation at all.
+If paths are added to license data, they will be automatically adjusted if you rename or move a file or folder inside the editor. This also applies to license files and the license catalog itself.
+
+You can change the project license file either with the catalog menu at the upper right. Or modify this and the indentation of the license file at the project settings under the menu `Addons` -> `Licenses`.
+
+To change the indentation of the license file, use `Indentation` in the catalog menu or set it in the project setting under `Addons -> Licenses -> Indentation`. The default is `Spaces` (4 spaces). You can also set it to `None` or `Tabs`.
 
 ## Compatibility
 
@@ -64,14 +74,14 @@ Providing static utility and static functions to save and load licenses.
 :     DEPRECATED: Use `get_engine_components` instead.
 :     Get engine components which are marked as required to mention.
 
-[Error](https://docs.godotengine.org/en/stable/classes/class_%40globalscope.html#enum-globalscope-error) save(components: {{ kny:godot Array }}[[Component](#component)], file_path: {{ kny:godot String }}, indent: {{ kny:godot String }}="") -> static {: .kny-mono-font }
+{{ kny:godot Error }} save(components: {{ kny:godot Array }}[[Component](#component)], file_path: {{ kny:godot String }}, indent: {{ kny:godot String }}="") -> static {: .kny-mono-font }
 :     Save array of components to file.
 
 [LoadResult](#licensesloadresult) load(file_path: {{ kny:godot String }}) static {: .kny-mono-font }
 :     Load licenses from file.
 
-void set_license_data_filepath(path: {{ kny:godot String }}) static {: .kny-mono-font }
-:     Set the project license data path.
+{{ kny:godot Error }} set_license_data_filepath(path: {{ kny:godot String }}) static {: .kny-mono-font }
+:     Set the project license data path and save the project settings.
 
 {{ kny:godot String }} get_license_data_filepath() static {: .kny-mono-font }
 :     Returns the project license data path.
@@ -103,21 +113,22 @@ Component class, data wrapper for all information regarding one license item.
 
 | Name                            | Type                                                                    | Description                                                                |
 | ------------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| id {: .kny-mono-font }          | {{ kny:godot String }}                                                  | Identifier.                                                                |
 | category {: .kny-mono-font }    | {{ kny:godot String }}                                                  | Use to structure the licenses to top categories. E.g. Textures, Fonts, ... |
-| name {: .kny-mono-font }        | {{ kny:godot String }}                                                  | Name of the software or component.                                         |
-| version {: .kny-mono-font }     | {{ kny:godot String }}                                                  | Version of the software or component.                                      |
-| copyright {: .kny-mono-font }   | {{ kny:godot PackedStringArray }}                                       | Copyrights.                                                                |
 | contact {: .kny-mono-font }     | {{ kny:godot String }}                                                  | Contact of developer.                                                      |
+| copyright {: .kny-mono-font }   | {{ kny:godot PackedStringArray }}                                       | Copyrights.                                                                |
 | description {: .kny-mono-font } | {{ kny:godot String }}                                                  | Additional description.                                                    |
-| web {: .kny-mono-font }         | {{ kny:godot String }}                                                  | Web url to project page.                                                   |
-| paths {: .kny-mono-font }       | {{ kny:godot PackedStringArray }}                                       | Path to affected files or directories.                                     |
+| id {: .kny-mono-font }          | {{ kny:godot String }}                                                  | Identifier.                                                                |
 | licenses {: .kny-mono-font }    | {{ kny:godot Array }}[[License](#componentlicense)] {: .kny-mono-font } | Licenses.                                                                  |
+| name {: .kny-mono-font }        | {{ kny:godot String }}                                                  | Name of the software or component.                                         |
+| paths {: .kny-mono-font }       | {{ kny:godot PackedStringArray }}                                       | Path to affected files or directories.                                     |
+| readonly {: .kny-mono-font }    | {{ kny:godot bool }}                                                    | If `true`, the component is read-only. This flag is not serialized.        |
+| version {: .kny-mono-font }     | {{ kny:godot String }}                                                  | Version of the software or component.                                      |
+| web {: .kny-mono-font }         | {{ kny:godot String }}                                                  | Web url to project page.                                                   |
 
 #### Methods
 
 {{ kny:godot PackedStringArray }} get_warnings() const {: .kny-mono-font }
-:     Get warnings regarding this component, e.g. missing license.
+:     Get warnings regarding this component, e.g. missing identifier, name, license, copyright or paths.
 
 {{ kny:godot Dictionary }} serialize() const {: .kny-mono-font }
 :     Serialize to dictionary.
@@ -132,7 +143,7 @@ Component class, data wrapper for all information regarding one license item.
 
 {{ kny:badge extends RefCounted --left-bg }}
 
-{{ kny:source "/addons/licenses/licenses.gd" "res://addons/licenses/licenses.gd" }}
+{{ kny:source "/addons/licenses/component.gd" "res://addons/licenses/component.gd" }}
 
 License class.
 
@@ -148,10 +159,13 @@ License class.
 
 #### Methods
 
-{{ kny:godot String }} get_license_text() const {: .kny-mono-font }
-:     Either returns the license text or loads the text from file or a message that the text could not be loaded.
+{{ kny:godot PackedStringArray }} get_warnings() const {: .kny-mono-font }
+:     Get warnings regarding this license, e.g. empty name or identifier, missing file, or missing text and file.
 
-{{ kny:godot String }} serialize() const {: .kny-mono-font }
+{{ kny:godot String }} get_license_text() const {: .kny-mono-font }
+:     Either returns the license text or loads the text from a project file or a message that the text could not be loaded.
+
+{{ kny:godot Dictionary }} serialize() const {: .kny-mono-font }
 :     Serialize to dictionary.
 
 [License](#componentlicense) deserialize(data: {{ kny:godot Dictionary }}) {: .kny-mono-font }
@@ -161,6 +175,20 @@ License class.
 :     Returns a duplicate of itself.
 
 ## Changelog
+
+### 2.0.0
+
+*This release does not introduce breaking changes for users upgrading from 1.x.*
+
+- New UI with a component sidebar, text filter, collapsible categories and warning indicators
+- Add drag and drop support for resource paths and license files
+- Add license suggestions based on license files found in component resource directories and common licenses
+- Add indentation selection to the catalog menu
+- Improve component and license validation and warnings
+- Improve engine component license detection
+- Improve automatic path updates when the catalog, license files or folders are moved
+- `Licenses.set_license_data_filepath` now returns `Error` and saves the project settings
+- Add `Component.License.get_warnings`
 
 ### 1.13.0
 
