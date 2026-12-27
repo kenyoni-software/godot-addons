@@ -1,16 +1,24 @@
 @tool
 extends HBoxContainer
 
+const Licenses := preload("res://addons/licenses/licenses.gd")
 const Warn := preload("res://addons/licenses/internal/utils/warn.gd")
 
 signal load_catalog_requested(path: String)
 signal use_as_project_catalog_requested()
 signal reload_catalog_requested()
+signal indentation_changed()
 
 enum MenuOptions {
     LOAD_LICENSE_CATALOG,
     USE_AS_PROJECT_CATALOG,
     RELOAD_CATALOG
+}
+
+enum Indentation {
+    NONE,
+    SPACES,
+    TABS
 }
 
 @export var _menu_button: MenuButton
@@ -23,6 +31,7 @@ enum MenuOptions {
     set = set_is_project
 
 var _error: String = ""
+var _indentation_menu: PopupMenu
 
 func set_path(new_path: String) -> void:
     path = ResourceUID.ensure_path(new_path).simplify_path()
@@ -70,11 +79,24 @@ func _ready() -> void:
     menu.add_icon_item(self.get_theme_icon(&"FolderBrowse", &"EditorIcons"), "Load another license catalog", MenuOptions.LOAD_LICENSE_CATALOG)
     menu.add_check_item("Use as the project catalog", MenuOptions.USE_AS_PROJECT_CATALOG)
     menu.add_icon_item(self.get_theme_icon(&"Reload", &"EditorIcons"), "Reload catalog", MenuOptions.RELOAD_CATALOG)
+    menu.add_separator()
+
+    self._indentation_menu = PopupMenu.new()
+    self._indentation_menu.name = "indentation"
+    self._indentation_menu.add_radio_check_item("None", Indentation.NONE)
+    self._indentation_menu.add_radio_check_item("Spaces", Indentation.SPACES)
+    self._indentation_menu.add_radio_check_item("Tabs", Indentation.TABS)
+    self._indentation_menu.id_pressed.connect(self._on_indentation_pressed)
+    menu.add_child(self._indentation_menu)
+    menu.add_submenu_item("Indentation", self._indentation_menu.name)
+
     menu.id_pressed.connect(self._on_menu_id_pressed)
+    menu.about_to_popup.connect(self._update_indentation_menu)
 
     self.path = self.path
     self.is_project = self.is_project
     self.set_error(self._error)
+    self._update_indentation_menu()
 
 func _on_menu_id_pressed(id: int) -> void:
     match id:
@@ -85,6 +107,18 @@ func _on_menu_id_pressed(id: int) -> void:
                 self.use_as_project_catalog_requested.emit()
         MenuOptions.RELOAD_CATALOG:
             self.reload_catalog_requested.emit()
+
+func _update_indentation_menu() -> void:
+    var current: int = ProjectSettings.get_setting(Licenses.CFG_KEY_INDENTATION, Indentation.SPACES)
+    for idx: int in range(self._indentation_menu.item_count):
+        self._indentation_menu.set_item_checked(idx, self._indentation_menu.get_item_id(idx) == current)
+
+func _on_indentation_pressed(id: int) -> void:
+    ProjectSettings.set_setting(Licenses.CFG_KEY_INDENTATION, id)
+    var save_err: Error = ProjectSettings.save()
+    if save_err != OK:
+        push_error("Licenses: failed to save project settings: " + error_string(save_err))
+    self.indentation_changed.emit()
 
 func _open_load_dialog() -> void:
     if !Engine.is_editor_hint():

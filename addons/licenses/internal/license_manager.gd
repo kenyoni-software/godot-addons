@@ -37,6 +37,7 @@ func _ready() -> void:
     self._toolbar.load_catalog_requested.connect(self._on_load_catalog_requested)
     self._toolbar.use_as_project_catalog_requested.connect(self._on_use_as_project_catalog_requested)
     self._toolbar.reload_catalog_requested.connect(self._on_reload_catalog_requested)
+    self._toolbar.indentation_changed.connect(self._on_indentation_changed)
 
     self._sidebar.component_selected.connect(self._on_component_selected)
     self._sidebar.component_added.connect(self._on_component_added)
@@ -237,6 +238,9 @@ func _on_project_settings_changed() -> void:
     # TODO: remove check at some point in the future when Godot 4.6 is the minimum required version
     if ProjectSettings.has_method("check_changed_settings_in_group") && !ProjectSettings.call("check_changed_settings_in_group", Licenses.CFG_KEY_INDENTATION):
         return
+    self._on_indentation_changed()
+
+func _on_indentation_changed() -> void:
     var cur_indentation: String = _get_license_indentation()
     if self._current_indentation == cur_indentation:
         return

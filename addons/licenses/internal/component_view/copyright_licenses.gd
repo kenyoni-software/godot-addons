@@ -2,6 +2,7 @@
 extends VBoxContainer
 
 const Component := preload("res://addons/licenses/component.gd")
+const CommonLicenses := preload("res://addons/licenses/internal/common_licenses.gd")
 const Warn := preload("res://addons/licenses/internal/utils/warn.gd")
 const LicensesInterface := preload("res://addons/licenses/internal/plugin/licenses_interface.gd")
 const PathUtils := preload("res://addons/licenses/internal/path_utils.gd")
@@ -30,9 +31,15 @@ func set_component(new_component: Component) -> void:
 func _ready() -> void:
     self._add_copyright_button.icon = self.get_theme_icon(&"Add", &"EditorIcons")
     self._add_license_button.icon = self.get_theme_icon(&"Add", &"EditorIcons")
+    self._license_suggestions.icon = self.get_theme_icon(&"GuiOptionArrow", &"EditorIcons")
+    var license_suggestion_menu: PopupMenu = self._license_suggestions.get_popup()
+    license_suggestion_menu.about_to_popup.connect(self._apply_suggestions_max_size)
+    license_suggestion_menu.search_bar_enabled = true
+    license_suggestion_menu.search_bar_fuzzy_search_enabled = true
+
     self._add_copyright_button.pressed.connect(self._on_add_copyright_pressed)
     self._add_license_button.pressed.connect(self._on_add_license_pressed)
-    self._license_suggestions.get_popup().id_pressed.connect(self._on_license_suggestion_pressed)
+    license_suggestion_menu.id_pressed.connect(self._on_license_suggestion_pressed)
 
 func refresh() -> void:
     self._updating = true
@@ -44,11 +51,10 @@ func refresh() -> void:
             self._add_copyright_item(copyright_text)
         for license: Component.License in self._component.licenses:
             self._add_license_item(license)
-        self._refresh_license_suggestions()
     else:
         self._add_copyright_button.visible = false
         self._add_license_button.visible = false
-        self._clear_license_suggestions()
+    self._refresh_license_suggestions()
     self._update_section_warnings()
     self._updating = false
 
@@ -156,27 +162,32 @@ func _on_copyright_remove(item: LineEditItem) -> void:
     self._update_section_warnings()
     self.component_edited.emit(self._component)
 
-func _clear_license_suggestions() -> void:
-    self._license_suggestions.get_popup().clear()
-    self._license_suggestions.visible = false
+func _apply_suggestions_max_size() -> void:
+    var menu: PopupMenu = self._license_suggestions.get_popup()
+    var max_size: Vector2i = Vector2i(menu.get_contents_minimum_size())
+    max_size.y = 284
+    menu.max_size = max_size
 
 func _refresh_license_suggestions() -> void:
-    self._clear_license_suggestions()
-    if self._component == null || self._component.readonly:
-        return
-    var suggestions: PackedStringArray = self._get_license_suggestions()
-    if suggestions.is_empty():
-        return
     var menu: PopupMenu = self._license_suggestions.get_popup()
-    for idx: int in range(suggestions.size()):
-        var path: String = suggestions[idx]
-        menu.add_item(path, idx)
-        menu.set_item_metadata(idx, path)
-    self._license_suggestions.visible = true
+    menu.clear()
+    self._license_suggestions.disabled = self._component == null || self._component.readonly
+    var suggestions: PackedStringArray = self._get_license_suggestions()
+    for path: String in suggestions:
+        self._add_license_suggestion_item(menu, path, path)
+    if !suggestions.is_empty():
+        menu.add_separator()
+    for entry: Dictionary in CommonLicenses.LICENSES.values():
+        self._add_license_suggestion_item(menu, str(entry["name"]), entry)
+
+func _add_license_suggestion_item(menu: PopupMenu, label: String, metadata: Variant) -> void:
+    var id: int = menu.item_count
+    menu.add_item(label, id)
+    menu.set_item_metadata(id, metadata)
 
 func _get_license_suggestions() -> PackedStringArray:
     var suggestions: PackedStringArray = []
-    if self._component == null:
+    if self._component == null || self._component.readonly:
         return suggestions
     for path: String in self._component.paths:
         var resolved_path: String = PathUtils.resolve_res_path(path)
@@ -199,11 +210,18 @@ func _on_license_suggestion_pressed(id: int) -> void:
     if self._component == null || self._component.readonly:
         return
     var metadata: Variant = self._license_suggestions.get_popup().get_item_metadata(id)
-    if typeof(metadata) != TYPE_STRING:
-        return
-    var file_path: String = metadata
     var license: Component.License = Component.License.new()
-    license.file = file_path
+    if typeof(metadata) == TYPE_STRING:
+        var file_path: String = metadata
+        license.file = file_path
+    elif typeof(metadata) == TYPE_DICTIONARY:
+        var data: Dictionary = metadata
+        license.name = str(data["name"])
+        license.identifier = str(data["identifier"])
+        if data.has("text"):
+            license.text = str(data["text"])
+    else:
+        return
     self._component.licenses.append(license)
     self._add_license_item(license)
     self._refresh_license_suggestions()

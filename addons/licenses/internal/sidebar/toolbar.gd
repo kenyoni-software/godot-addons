@@ -53,8 +53,6 @@ func _ready() -> void:
     menu.id_pressed.connect(self._on_menu_id_pressed)
 
     var add_menu: PopupMenu = self._add_menu.get_popup()
-    add_menu.add_child(self._add_plugin_menu)
-    add_menu.add_child(self._add_engine_menu)
     add_menu.add_item("New Component", _AddMenuOptions.NEW_COMPONENT)
     add_menu.set_item_icon(0, get_theme_icon(&"New", &"EditorIcons"))
     add_menu.add_submenu_node_item("Generate from Addon", self._add_plugin_menu, _AddMenuOptions.ADD_FROM_PLUGIN)

@@ -56,10 +56,10 @@ size_flags_horizontal = 3
 text = "Licenses"
 
 [node name="license_suggestions" type="MenuButton" parent="licenses_header" unique_id=102237366]
-visible = false
-flat = false
 layout_mode = 2
-text = "Suggestions"
+tooltip_text = "Suggested license files from directories or common licenses."
+text = "Licenses"
+flat = false
 
 [node name="add_license" type="Button" parent="licenses_header" unique_id=75824663]
 layout_mode = 2
