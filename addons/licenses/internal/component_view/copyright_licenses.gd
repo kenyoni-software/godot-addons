@@ -95,7 +95,7 @@ func _get_license_section_warning() -> Warn.Warning:
             state = state | LicensesInterface.get_license_warning_state(license)
             for warning: String in warnings:
                 descriptions.append("license [%d] %s" % [idx, warning])
-    if state == Warn.State.NONE || descriptions.is_empty():
+    if descriptions.is_empty():
         return null
     return Warn.Warning.new(state, "\n".join(descriptions))
 
@@ -174,13 +174,13 @@ func _refresh_license_suggestions() -> void:
     self._license_suggestions.disabled = self._component == null || self._component.readonly
     var suggestions: PackedStringArray = self._get_license_suggestions()
     for path: String in suggestions:
-        self._add_license_suggestion_item(menu, path, path)
+        self._add_license_suggestion_item(menu, path, {"file": path})
     if !suggestions.is_empty():
         menu.add_separator()
     for entry: Dictionary in CommonLicenses.LICENSES.values():
         self._add_license_suggestion_item(menu, str(entry["name"]), entry)
 
-func _add_license_suggestion_item(menu: PopupMenu, label: String, metadata: Variant) -> void:
+func _add_license_suggestion_item(menu: PopupMenu, label: String, metadata: Dictionary) -> void:
     var id: int = menu.item_count
     menu.add_item(label, id)
     menu.set_item_metadata(id, metadata)
@@ -209,19 +209,12 @@ func _get_license_suggestions() -> PackedStringArray:
 func _on_license_suggestion_pressed(id: int) -> void:
     if self._component == null || self._component.readonly:
         return
-    var metadata: Variant = self._license_suggestions.get_popup().get_item_metadata(id)
+    var data: Dictionary = self._license_suggestions.get_popup().get_item_metadata(id)
     var license: Component.License = Component.License.new()
-    if typeof(metadata) == TYPE_STRING:
-        var file_path: String = metadata
-        license.file = file_path
-    elif typeof(metadata) == TYPE_DICTIONARY:
-        var data: Dictionary = metadata
-        license.name = str(data["name"])
-        license.identifier = str(data["identifier"])
-        if data.has("text"):
-            license.text = str(data["text"])
-    else:
-        return
+    license.name = str(data.get("name", ""))
+    license.identifier = str(data.get("identifier", ""))
+    license.file = str(data.get("file", ""))
+    license.text = str(data.get("text", ""))
     self._component.licenses.append(license)
     self._add_license_item(license)
     self._refresh_license_suggestions()

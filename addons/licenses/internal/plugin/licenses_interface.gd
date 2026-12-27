@@ -17,6 +17,7 @@ const KNOWN_LICENSE_IDENTIFIERS: Dictionary = {
     "bsd-3-clause": "BSD-3-Clause",
     "bsl-1.0": "BSL-1.0",
     "cc0-1.0": "CC0-1.0",
+    "cc-by-4.0": "CC-BY-4.0",
     "epl-2.0": "EPL-2.0",
     "gpl-2.0": "GPL-2.0",
     "gpl-2.0-only": "GPL-2.0-only",
@@ -28,7 +29,9 @@ const KNOWN_LICENSE_IDENTIFIERS: Dictionary = {
     "lgpl-2.1": "LGPL-2.1",
     "lgpl-3.0": "LGPL-3.0",
     "mit": "MIT",
+    "mit-0": "MIT-0",
     "mpl-2.0": "MPL-2.0",
+    "ofl-1.1": "OFL-1.1",
     "unlicense": "Unlicense",
     "zlib": "Zlib",
 }
@@ -242,17 +245,14 @@ static func find_license_file(dir: String) -> String:
     var resolved_dir: String = PathUtils.resolve_res_path(dir)
     if resolved_dir == "" || !DirAccess.dir_exists_absolute(resolved_dir):
         return ""
-    var files: PackedStringArray = DirAccess.get_files_at(resolved_dir)
-    if files.is_empty():
-        return ""
     var files_by_lower: Dictionary = {}
-    for file_name: String in files:
+    for file_name: String in DirAccess.get_files_at(resolved_dir):
         var lower_name: String = file_name.to_lower()
-        if !files_by_lower.has(lower_name):
-            files_by_lower[lower_name] = file_name
+        files_by_lower[lower_name] = files_by_lower.get(lower_name, file_name)
     for candidate: String in ["license", "license.md", "license.txt"]:
-        if files_by_lower.has(candidate):
-            return resolved_dir.path_join(str(files_by_lower[candidate])).simplify_path()
+        var file_name: String = str(files_by_lower.get(candidate, ""))
+        if file_name != "":
+            return resolved_dir.path_join(file_name).simplify_path()
     return ""
 
 static func find_addon_component(cfg_path: String) -> Component:
@@ -266,21 +266,21 @@ static func find_addon_component(cfg_path: String) -> Component:
     return null
 
 static func _validate_addon_config(cfg: Dictionary, cfg_path: String) -> Dictionary:
-    if !cfg.has("plugin") || typeof(cfg["plugin"]) != TYPE_DICTIONARY:
+    var plugin_value: Variant = cfg.get("plugin")
+    if typeof(plugin_value) != TYPE_DICTIONARY:
         push_warning("Addon at " + cfg_path + " has no plugin section, skipping...")
         return {}
-    var plugin_data: Dictionary = cfg["plugin"]
+    var plugin_data: Dictionary = plugin_value
     var plugin_name: String = str(plugin_data.get("name", ""))
     if plugin_name.strip_edges() == "":
         push_warning("Addon at " + cfg_path + " has no name, skipping...")
         return {}
     return plugin_data
 
-static func _apply_addon_license(component: Component, plugin_data: Dictionary, addon_dir: String, is_update: bool) -> void:
+static func _apply_addon_license(component: Component, plugin_data: Dictionary, addon_dir: String) -> void:
     var license_value: String = str(plugin_data.get("license", ""))
-    var has_license_entry: bool = plugin_data.has("license") if is_update else true
     var license: Component.License = null
-    if has_license_entry && license_value.strip_edges() != "":
+    if license_value.strip_edges() != "":
         if component.licenses.is_empty():
             license = Component.License.new()
             component.licenses.append(license)
@@ -288,7 +288,7 @@ static func _apply_addon_license(component: Component, plugin_data: Dictionary, 
             license = component.licenses[0]
         var identifier: String = license_value.strip_edges()
         license.identifier = str(KNOWN_LICENSE_IDENTIFIERS.get(identifier.to_lower(), identifier))
-    var license_file: String = find_license_file(resolve_addon_dir(addon_dir))
+    var license_file: String = find_license_file(addon_dir)
     if license_file != "":
         if license == null:
             for existing: Component.License in component.licenses:
@@ -306,18 +306,19 @@ static func _apply_addon_to_component(component: Component, cfg_path: String, pl
     var plugin_name: String = str(plugin_data.get("name", ""))
     if is_update:
         component.name = plugin_name
-        if plugin_data.has("version"):
-            component.version = str(plugin_data.get("version", ""))
-        if plugin_data.has("description"):
-            component.description = str(plugin_data.get("description", ""))
-        if plugin_data.has("author"):
-            var update_author: String = str(plugin_data.get("author", ""))
-            if update_author.strip_edges() != "":
-                if component.copyright.is_empty():
-                    component.copyright.append(update_author)
-                else:
-                    component.copyright[0] = update_author
-        _apply_addon_license(component, plugin_data, addon_dir, true)
+        var version: Variant = plugin_data.get("version")
+        if version != null:
+            component.version = str(version)
+        var description: Variant = plugin_data.get("description")
+        if description != null:
+            component.description = str(description)
+        var update_author: String = str(plugin_data.get("author", "")).strip_edges()
+        if update_author != "":
+            if component.copyright.is_empty():
+                component.copyright.append(update_author)
+            else:
+                component.copyright[0] = update_author
+        _apply_addon_license(component, plugin_data, addon_dir)
         return
 
     component.id = get_addon_id(cfg_path, plugin_data)
@@ -327,7 +328,7 @@ static func _apply_addon_to_component(component: Component, cfg_path: String, pl
     if author.strip_edges() != "":
         component.copyright.append(author)
     component.version = str(plugin_data.get("version", ""))
-    _apply_addon_license(component, plugin_data, addon_dir, false)
+    _apply_addon_license(component, plugin_data, addon_dir)
     component.paths.append(addon_dir)
 
 static func create_component_from_addon(cfg_path: String) -> Component:

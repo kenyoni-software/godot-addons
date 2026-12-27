@@ -9,28 +9,27 @@ static func get_dropped_paths(data: Variant, allow_directories: bool = true) -> 
     if typeof(data) != TYPE_DICTIONARY:
         return result
     var dict: Dictionary = data
-    if dict.has("type"):
-        var type_value: Variant = dict["type"]
+    var type_value: Variant = dict.get("type")
+    if type_value != null:
         if typeof(type_value) != TYPE_STRING and typeof(type_value) != TYPE_STRING_NAME:
             return result
         var type_name: String = str(type_value)
         if type_name != "files" && type_name != "files_and_dirs":
             return result
-    var raw_files: Variant = dict.get("files", null)
-    if raw_files == null:
-        return result
+    var raw_files: Variant = dict.get("files")
+    var files: Array = []
     if typeof(raw_files) == TYPE_PACKED_STRING_ARRAY:
-        for raw_path: String in raw_files:
-            var resolved: String = normalize_dropped_path(raw_path, allow_directories)
-            if resolved != "":
-                result.append(resolved)
+        files.assign(raw_files)
     elif typeof(raw_files) == TYPE_ARRAY:
-        var files_array: Array = raw_files
-        for raw_path: Variant in files_array:
-            if typeof(raw_path) == TYPE_STRING:
-                var resolved: String = normalize_dropped_path(raw_path, allow_directories)
-                if resolved != "":
-                    result.append(resolved)
+        files = raw_files
+    else:
+        return result
+    for raw_path: Variant in files:
+        if typeof(raw_path) != TYPE_STRING:
+            continue
+        var resolved: String = normalize_dropped_path(raw_path, allow_directories)
+        if resolved != "":
+            result.append(resolved)
     return result
 
 static func normalize_dropped_path(path: String, allow_directories: bool = true) -> String:

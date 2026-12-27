@@ -253,7 +253,7 @@ func _display_path(path: String) -> String:
     return ResourceUID.ensure_path(path).simplify_path()
 
 static func _get_license_indentation() -> String:
-    var indentation: IndentationType = IndentationType.NONE
+    var indentation: IndentationType = IndentationType.SPACES
     # does not work due to https://github.com/godotengine/godot/issues/56598
     if ProjectSettings.has_setting(Licenses.CFG_KEY_INDENTATION):
         indentation = ProjectSettings.get_setting(Licenses.CFG_KEY_INDENTATION)

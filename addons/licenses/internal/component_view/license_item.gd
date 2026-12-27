@@ -127,10 +127,10 @@ func _update_warnings() -> void:
         self._warn_icon.clear_warning()
         return
     var warnings: PackedStringArray = self.license.get_warnings()
-    var state: int = LicensesInterface.get_license_warning_state(self.license)
-    if warnings.is_empty() || state == Warn.State.NONE:
+    if warnings.is_empty():
         self._warn_icon.clear_warning()
     else:
+        var state: int = LicensesInterface.get_license_warning_state(self.license)
         var warning: Warn.Warning = Warn.Warning.new(state, "\n".join(warnings))
         self._warn_icon.set_warning(warning)
 

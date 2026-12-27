@@ -82,13 +82,11 @@ func _ready() -> void:
     menu.add_separator()
 
     self._indentation_menu = PopupMenu.new()
-    self._indentation_menu.name = "indentation"
     self._indentation_menu.add_radio_check_item("None", Indentation.NONE)
     self._indentation_menu.add_radio_check_item("Spaces", Indentation.SPACES)
     self._indentation_menu.add_radio_check_item("Tabs", Indentation.TABS)
     self._indentation_menu.id_pressed.connect(self._on_indentation_pressed)
-    menu.add_child(self._indentation_menu)
-    menu.add_submenu_item("Indentation", self._indentation_menu.name)
+    menu.add_submenu_node_item("Indentation", self._indentation_menu)
 
     menu.id_pressed.connect(self._on_menu_id_pressed)
     menu.about_to_popup.connect(self._update_indentation_menu)

@@ -146,12 +146,11 @@ func _rebuild_items(components: Array[Component]) -> void:
         category_item.add_item(component_item)
         component_item.component_name = component.name
         var warnings: PackedStringArray = component.get_warnings()
-        var warning_state: int = LicensesInterface.get_component_warning_state(component)
-        if warnings.is_empty() || warning_state == Warn.State.NONE:
+        if warnings.is_empty():
             component_item.warning = Warn.State.NONE
             component_item.warning_description = ""
         else:
-            component_item.warning = warning_state
+            component_item.warning = LicensesInterface.get_component_warning_state(component)
             component_item.warning_description = "\n".join(warnings)
         component_item.readonly = component.readonly
         component_item.is_selected = component == self._selected_component

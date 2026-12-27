@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Component := preload("res://addons/licenses/component.gd")
+const CommonLicenses := preload("res://addons/licenses/internal/common_licenses.gd")
 
 ## @deprecated: Use `CFG_KEY_DATA_FILE` instead.
 const DATA_FILE: String = CFG_KEY_DATA_FILE
@@ -121,12 +122,7 @@ static func _create_engine_component(info: Dictionary, license_info: Dictionary)
             if seen_licenses.has(license_key) || !_contains_license_key(license_str, license_key):
                 continue
             seen_licenses[license_key] = true
-            var license: Component.License = Component.License.new()
-            license.name = license_key
-            if license.name == "Expat":
-                license.name = "MIT License"
-                license.identifier = "MIT"
-            license.text = license_info[license_key]
+            var license: Component.License = _create_engine_license(license_key, license_info)
             component.licenses.append(license)
 
     if component.name == "Godot Engine":
@@ -134,7 +130,7 @@ static func _create_engine_component(info: Dictionary, license_info: Dictionary)
         component.web = "https://godotengine.org/"
         var godot_license: Component.License = null
         for existing: Component.License in component.licenses:
-            if existing.identifier == "MIT" || existing.name == "MIT License" || existing.name == "MIT" || existing.name == "Expat":
+            if existing.identifier == "MIT":
                 godot_license = existing
                 break
         if godot_license == null:
@@ -147,9 +143,16 @@ static func _create_engine_component(info: Dictionary, license_info: Dictionary)
 
     return component
 
+static func _create_engine_license(license_key: String, license_info: Dictionary) -> Component.License:
+    var license_identifier: String = "MIT" if license_key == "Expat" else license_key
+    var common_license: Dictionary = CommonLicenses.find_by_identifier(license_identifier)
+    var license: Component.License = Component.License.new()
+    license.name = str(common_license.get("name", license_key))
+    license.identifier = str(common_license.get("identifier", license_identifier))
+    license.text = license_info[license_key]
+    return license
+
 static func _contains_license_key(expression: String, key: String) -> bool:
-    if key == "":
-        return false
     var expression_lower: String = expression.to_lower()
     var key_lower: String = key.to_lower()
     var search_from: int = 0
@@ -166,8 +169,6 @@ static func _contains_license_key(expression: String, key: String) -> bool:
     return false
 
 static func _is_license_id_character(character: String) -> bool:
-    if character == "":
-        return false
     var code: int = character.unicode_at(0)
     if (code >= 48 && code <= 57) || (code >= 65 && code <= 90) || (code >= 97 && code <= 122):
         return true

@@ -63,6 +63,13 @@ const LICENSES: Dictionary = {
     "Proprietary": {
         "identifier": "Proprietary",
         "name": "Proprietary",
-        "proprietary": true,
     },
 }
+
+## Finds a common license by identifier, ignoring case.
+static func find_by_identifier(identifier: String) -> Dictionary:
+    var identifier_lower: String = identifier.to_lower()
+    for entry: Dictionary in LICENSES.values():
+        if str(entry["identifier"]).to_lower() == identifier_lower:
+            return entry
+    return {}
